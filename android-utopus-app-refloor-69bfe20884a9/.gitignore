@@ -48,3 +48,9 @@ Thumbs.db
 *.mov
 *.wmv
 
+# Flutter/Android build artifacts
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
