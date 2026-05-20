@@ -151,8 +151,8 @@ class InstallerDetailsBloc extends BlocBase {
     if(await CommonData.checkConnectivity()!=ConnectivityResult.none) {
       _isLoading.add(true);
       DashboardService().getCheckList(
-          '${EndPoints.refloor_auth}${type}',
-          {'instance': EndPoints.env}).then((value) {
+          '${EndPoints.refloor_auth}${type}').then((value) {
+          // {'instance': EndPoints.env}).then((value) {
         _isLoading.add(false);
         if (value.data != null) {
           if(type=="Completion") {
@@ -257,8 +257,8 @@ class InstallerDetailsBloc extends BlocBase {
      _isLoading.add(true);
     DashboardService().imageUpload(
           '${EndPoints.refloor_auth}${appointmentData!.id}/before',
-          {'instance': EndPoints.env}, formData).then((value) {
-
+         formData).then((value) {
+//  {'instance': EndPoints.env}, formData).then((value) {
         printLog("Response", value.data);
         if (value.data != null) {
           if(value.data!.success!="false"){

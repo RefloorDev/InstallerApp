@@ -61,7 +61,8 @@ printLog("activityType", appointmentData!.activityType);
             "customerPhone": number,
             "projectId": appointmentData!.projectId,
             "type": appointmentData!.activityType.toString().toLowerCase()
-          }, {'instance': EndPoints.env}).then((value) {
+          // }, {'instance': EndPoints.env}).then((value) {
+          }).then((value) {
             _isLoading.add(false);
             if (value.data != null) {
               commonDialog(context, Strings.completionCertificateMsg,

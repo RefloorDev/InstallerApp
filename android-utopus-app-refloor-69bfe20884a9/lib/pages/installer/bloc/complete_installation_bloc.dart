@@ -73,7 +73,8 @@ class CompleteInstallationBloc extends BlocBase {
       printLog("formDataMap", formData.fields);
       DashboardService().imageUpload(
           '${EndPoints.refloor_auth}${appointmentData!.id}/after',
-          {'instance': EndPoints.env}, formData).then((value) {
+       formData).then((value) {
+              // {'instance': EndPoints.env}, formData).then((value) {
         _isLoading.add(false);
         printLog("Response", value.data);
         if (value.data != null) {

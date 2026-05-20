@@ -42,15 +42,9 @@ abstract class BaseAPIService {
 
     Uri uri;
 
-    if (params != null && params.isNotEmpty) {
-      params.removeWhere((key, value) => value == "null");
-      //dev
-     // uri = Uri.https(endpoint.base, endpoint.path, Map.from(params));
-      //prod
-     uri = Uri.https(endpoint.base, endpoint.path/*, Map.from(params)*/);
-    } else {
-      uri = Uri.https(endpoint.base, endpoint.path);
-    }
+    final allParams = {'instance': EndPoints.env, ...?params};
+    allParams.removeWhere((key, value) => value == "null");
+    uri = Uri.https(endpoint.base, endpoint.path, Map.from(allParams));
 
     printLog('Request URI', uri.toString());
     printLog('Request type', type.toString());
@@ -110,13 +104,9 @@ abstract class BaseAPIService {
         Map<String, dynamic>? params,
         String contentType = ContentType.json}){
 
-    Uri uri;
-    if (params != null && params.isNotEmpty) {
-      params.removeWhere((key, value) => value == "null");
-      uri = Uri.https(endpoint.base, endpoint.path, Map.from(params));
-    } else {
-      uri = Uri.https(endpoint.base, endpoint.path);
-    }
+    final dioParams = {'instance': EndPoints.env, ...?params};
+    dioParams.removeWhere((key, value) => value == "null");
+    final uri = Uri.https(endpoint.base, endpoint.path, Map.from(dioParams));
     return  Dio().post(uri.toString(),data: body,options: Options(contentType: 'multipart/form-data',
         followRedirects: false,
         validateStatus: (status) {

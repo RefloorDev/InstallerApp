@@ -7,7 +7,8 @@ class EndPoint {
 
 class EndPoints {
 
-  static String _devBase = "myx.ac";
+  //  static String _devBase = "myx.ac";
+   static String _devBase = "dev.myx.ac";
 
   // prod myx.ac
   // dev https://dev.myx.ac/LighticoAPI

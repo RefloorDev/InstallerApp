@@ -652,11 +652,11 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                     const SizedBox(
                                       height: 10,
                                     ),
-                                    if (bloc!.type == 0)
+                                    // if (bloc!.type == 0) // V1 changes
                                       const SizedBox(
                                         height: 15,
                                       ),
-                                    if (bloc!.type == 0)
+                                    // if (bloc!.type == 0)   // V1 cahanges
                                       GestureDetector(
                                         onTap: () {
                                           bloc!.addTabSelect.add(0);
@@ -732,7 +732,8 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                               children: [
                                                 ItemLabelText(
                                                   text:
-                                                      '${(bloc!.type == 0) ? "2. " : "1. "}${Strings.confirmYourArrival}',
+                                                      // '${(bloc!.type == 0) ? "2. " : "1. "}${Strings.confirmYourArrival}',
+                                                      ' 2. ${Strings.confirmYourArrival}',  // V1 changes
                                                   fontColor: Colors.white,
                                                   fontWight: FontWeight.w600,
                                                   isFont: true,
@@ -937,7 +938,8 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                               children: [
                                                 ItemLabelText(
                                                   text:
-                                                      '${(bloc!.type == 0) ? "3. " : '2. '}${Strings.salesSummaryReport}',
+                                                      // '${(bloc!.type == 0) ? "3. " : '2. '}${Strings.salesSummaryReport}',
+                                                      ' 3. ${Strings.salesSummaryReport}', // V1 changes
                                                   fontColor: Colors.white,
                                                   fontWight: FontWeight.w600,
                                                   isFont: true,
@@ -950,11 +952,11 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                             ),
                                           )),
                                     ),
-                                    if (bloc!.type == 0)
+                                    // if (bloc!.type == 0)  // V1 changes
                                       const SizedBox(
                                         height: 15,
                                       ),
-                                    if (bloc!.type == 0)
+                                    // if (bloc!.type == 0) // V1 changes
                                       GestureDetector(
                                         onTap: () {
                                           bloc!.addTabSelect.add(3);
@@ -1081,7 +1083,8 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                                       children: [
                                                         ItemLabelText(
                                                           text:
-                                                              '${(bloc!.type == 0) ? "5. " : "3. "}${'Complete ${bloc!.appointmentData!.activityType == "Service" ? "Service" : 'Installation'}'}',
+                                                              // '${(bloc!.type == 0) ? "5. " : "3. "}${'Complete ${bloc!.appointmentData!.activityType == "Service" ? "Service" : 'Installation'}'}',
+                                                                ' 5. ${'Complete ${bloc!.appointmentData!.activityType == "Service" ? "Service" : 'Installation'}'}', // V1 changes
                                                           fontColor: Colors.white,
                                                           fontWight: FontWeight.w600,
                                                           isFont: true,

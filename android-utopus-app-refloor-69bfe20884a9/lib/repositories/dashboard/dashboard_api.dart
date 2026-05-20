@@ -14,7 +14,8 @@ import 'package:dio/dio.dart';
 
 abstract class DashboardAPI{
 
-  Future<RequestResponse<List<ChecklistData>>> getCheckList(String token,Map<String,dynamic> param);
+  // Future<RequestResponse<List<ChecklistData>>> getCheckList(String token,Map<String,dynamic> param);
+   Future<RequestResponse<List<ChecklistData>>> getCheckList(String token);
   Future<RequestResponse<InvoiceData>> getInvoiceDetails(String token,Map<String,dynamic> param);
   Future<RequestResponse<InvoiceData>> sendInvoiceAmount(String token,Map<String,dynamic> param);
 
@@ -23,9 +24,11 @@ abstract class DashboardAPI{
   Future<RequestResponse<AppointmentData>> confirmInstall(String token,Map<String,dynamic> param);
   Future<RequestResponse<List<dynamic>>> getReleasedInstallations(String token,Map<String,dynamic> param);
   Future<RequestResponse<AppointmentData>> confirmArrival(String token,Map<String,dynamic> param);
-  Future<RequestResponse<AppointmentData>> imageUpload(String token,Map<String,dynamic> param,FormData farmDat);
+  Future<RequestResponse<AppointmentData>> imageUpload(String token,FormData farmDat);
+    // Future<RequestResponse<AppointmentData>> imageUpload(String token,Map<String,dynamic> param,FormData farmDat);
   Future<RequestResponse<AppointmentData>> createInstallSummary(String token,Map<String,dynamic> param);
-  Future<RequestResponse<WorkFlow>> lightCoWorkFlow(Map<String,dynamic> body,Map<String,dynamic> param);
+  // Future<RequestResponse<WorkFlow>> lightCoWorkFlow(Map<String,dynamic> body,Map<String,dynamic> param);
+   Future<RequestResponse<WorkFlow>> lightCoWorkFlow(Map<String,dynamic> body);
   Future<RequestResponse<AppointmentData>> jobCompletionCertificate(Map<String,dynamic> body,Map<String,dynamic> param);
 
 
@@ -49,8 +52,8 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
   }
 
   @override
-  Future<RequestResponse<List<ChecklistData>>> getCheckList(String token,Map<String,dynamic> param) {
-    return make(RequestType.GET, EndPoints.getCheckList(token),params: param,contentType: ContentType.json)
+  Future<RequestResponse<List<ChecklistData>>> getCheckList(String token) {
+    return make(RequestType.GET, EndPoints.getCheckList(token),contentType: ContentType.json)
         .then((result) {
       if (result.data != null) {
         List dynamicList =
@@ -62,6 +65,21 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
       }
     });
   }
+
+  // @override
+  // Future<RequestResponse<List<ChecklistData>>> getCheckList(String token,Map<String,dynamic> param) {
+  //   return make(RequestType.GET, EndPoints.getCheckList(token),params: param,contentType: ContentType.json)
+  //       .then((result) {
+  //     if (result.data != null) {
+  //       List dynamicList =
+  //       result.data.map((c) => ChecklistData.fromJson(c)).toList();
+  //       List<ChecklistData> appointments = List<ChecklistData>.from(dynamicList);
+  //       return RequestResponse(data: appointments);
+  //     } else {
+  //       return RequestResponse(error: result.error);
+  //     }
+  //   });
+  // }
 
   Future<RequestResponse<InvoiceData>> getInvoiceDetails(String token,Map<String,dynamic> param) {
     return make(RequestType.GET, EndPoints.getInvoiceDetails(token),params: param,contentType: ContentType.json)
@@ -75,8 +93,12 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
   }
 
   Future<RequestResponse<InvoiceData>> sendInvoiceAmount(String token,Map<String,dynamic> param) {
+    print("sendInvoiceAmount token: $token");
+    print("sendInvoiceAmount param: $param");
+
     return make(RequestType.POST, EndPoints.sendInvoiceAmount(token),params: param,contentType: ContentType.json)
         .then((result) {
+           print("sendInvoiceAmount result: $result");
       if (result.data != null) {
         return RequestResponse(data: InvoiceData.fromJson(result.data));
       } else {
@@ -127,8 +149,8 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
 
 
   @override
-  Future<RequestResponse<AppointmentData>> imageUpload(String token, param,FormData farmDat) {
-    return makeDio(RequestType.POST, EndPoints.imageUpload(token),params: param,body:farmDat,contentType: ContentType.multipart)
+  Future<RequestResponse<AppointmentData>> imageUpload(String token, FormData farmDat) {
+    return makeDio(RequestType.POST, EndPoints.imageUpload(token), body:farmDat,contentType: ContentType.multipart)
         .then((result) {
       if (result.data != null) {
         printLog("result.data", result.data);
@@ -155,9 +177,22 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
     });
   }
 
+  // @override
+  // Future<RequestResponse<WorkFlow>> lightCoWorkFlow(Map<String,dynamic> body,Map<String,dynamic> param) {
+  //   return make(RequestType.POST, EndPoints.lightCoWorkFlow,params: param,body:body,contentType: ContentType.json)
+  //       .then((result) {
+  //     if (result.data != null) {
+  //       var data=WorkFlow.fromJson(result.data);
+  //       return RequestResponse(data: data);
+  //     } else {
+  //       return RequestResponse(error: result.error);
+  //     }
+  //   });
+  // }
+
   @override
-  Future<RequestResponse<WorkFlow>> lightCoWorkFlow(Map<String,dynamic> body,Map<String,dynamic> param) {
-    return make(RequestType.POST, EndPoints.lightCoWorkFlow,params: param,body:body,contentType: ContentType.json)
+  Future<RequestResponse<WorkFlow>> lightCoWorkFlow(Map<String,dynamic> body) {
+    return make(RequestType.POST, EndPoints.lightCoWorkFlow,body:body,contentType: ContentType.json)
         .then((result) {
       if (result.data != null) {
         var data=WorkFlow.fromJson(result.data);
@@ -167,9 +202,6 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
       }
     });
   }
-
-
-
 
   @override
   Future<RequestResponse<AppointmentData>> jobCompletionCertificate(Map<String,dynamic> body,Map<String,dynamic> param) {

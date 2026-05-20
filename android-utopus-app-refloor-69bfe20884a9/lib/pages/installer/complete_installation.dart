@@ -258,7 +258,8 @@ class CompleteInstallationState extends State<CompleteInstallationPage> {
                      height: 10,
                    ),
                    Column(
-                     children: ['All Rooms - From the Doorway', 'All Corners - of Each Room', 'All Transitions','All Moldings','All Stairs & Landings','All Toilets, Appliances, and Reconnections','All Non-Ordinary Installation Areas','A ‘REFLOOR’ Sign in the Yard']
+                    //  children: ['All Rooms - From the Doorway', 'All Corners - of Each Room', 'All Transitions','All Moldings','All Stairs & Landings','All Toilets, Appliances, and Reconnections','All Non-Ordinary Installation Areas','A ‘REFLOOR’ Sign in the Yard']
+                      children: ['All Areas - From Doorway', 'All Stairs and Landings', 'Any Non-Ordinary Installation Areas', 'All Transitions and Moldings', 'If Applicable [in each area]:', 'Completed Rip and Haul [Before and After]', 'Completed Prep / Leveling [Inel. Primer]', 'Completed Vapor Barrier', 'Completed Plywood'] //V1 Changes
                          .map((s) {
                        return Column(
                          children: [

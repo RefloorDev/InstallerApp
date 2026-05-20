@@ -42,6 +42,15 @@ class DashboardBloc extends BlocBase {
       _errMsg.add('No Internet Connection!');
     }else{
       _isLoading.add(true);
+      String token = '${EndPoints.refloor_auth}${user!.SalespersonID}';
+    Map<String, dynamic> params = {'instance': EndPoints.env};
+
+    // 🌐 Build and print the API URL
+    EndPoint endpoint = EndPoints.appointmentDetails(token);
+    String apiUrl = 'https://${endpoint.base}${endpoint.path}';
+    print("API URL: $apiUrl");
+    print("Query Parameters: $params");
+
       DashboardService().appointmentDetails('${EndPoints.refloor_auth}${user!.SalespersonID}', {'instance':EndPoints.env}).then((value){
         _isLoading.add(false);
         if(value.data!=null){
