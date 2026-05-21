@@ -33,10 +33,14 @@ class CompleteInstallationPage extends StatefulWidget {
 
 class CompleteInstallationState extends State<CompleteInstallationPage> {
   CompleteInstallationBloc? bloc;
+  bool _materialsAnswered = false;
 
   @override
   void initState() {
     bloc = BlocProvider.of(context);
+    bloc!.onMaterialsAnswered = () {
+      if (mounted) setState(() => _materialsAnswered = true);
+    };
     validateErrorMsg();
     super.initState();
   }
@@ -386,22 +390,33 @@ class CompleteInstallationState extends State<CompleteInstallationPage> {
                              )),
                        ),*/
                    SizedBox(height: 25,),
-                   (sp.data!.isNotEmpty&&sp.data![0].isUpload!)?GestureDetector(
-                     onTap: () async {
-                       Get.to(AppInjector.instance.projectCompletion(bloc!.type!,bloc!.appointmentData));
-                     },
-                     child: myButton(
-                         width: MediaQuery.of(context).size.width * 0.85,
-                         height: 57,
-                         child: Center(
-                             child: ItemLabelText(
-                               text: Strings.sendCertificate,
-                               fontColor: Colors.white,
-                               fontSize: 14.0,
-                               fontWight: FontWeight.w600,
-                               isFont: true,
-                             ))),
-                   ):SizedBox()
+                   if (_materialsAnswered) ...[
+                     ItemLabelText(
+                       text: Strings.uploadCompletionMsg,
+                       fontColor: Colors.green,
+                       fontSize: 14.0,
+                       fontWight: FontWeight.w600,
+                       isFont: true,
+                       textAlignment: TextAlign.center,
+                     ),
+                     const SizedBox(height: 20),
+                     GestureDetector(
+                       onTap: () {
+                         Get.to(AppInjector.instance.projectCompletion(bloc!.type!, bloc!.appointmentData));
+                       },
+                       child: myButton(
+                           width: MediaQuery.of(context).size.width * 0.85,
+                           height: 57,
+                           child: Center(
+                               child: ItemLabelText(
+                                 text: Strings.sendCertificate,
+                                 fontColor: Colors.white,
+                                 fontSize: 14.0,
+                                 fontWight: FontWeight.w600,
+                                 isFont: true,
+                               ))),
+                     ),
+                   ]
 
 
                  ],

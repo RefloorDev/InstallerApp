@@ -1,15 +1,12 @@
-import 'dart:io';
-
+import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:reflore/model/file_data.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:get/get.dart' hide FormData,MultipartFile;
 import 'package:dio/dio.dart';
 import '../../../app/arch/bloc_provider.dart';
-import '../../../common/dialog/common_dialog.dart';
 import '../../../common/utilites/common_data.dart';
 import '../../../common/utilites/logger.dart';
-import '../../../common/utilites/strings.dart';
 import '../../../manager/user_data_store/user_data_store.dart';
 import '../../../model/appointment_data.dart';
 import '../../../repositories/dashboard/dashboard_api.dart';
@@ -36,6 +33,7 @@ class CompleteInstallationBloc extends BlocBase {
   Sink<List<FileData>> get addUploadFiles  => _uploadFiles;
   Stream<List<FileData>> get uploadFiles  => _uploadFiles;
   bool isUploadAfterCompleted=false;
+  Function()? onMaterialsAnswered;
   CompleteInstallationBloc({this.userDataStore,this.type,this.appointmentData,this.lastUpload,this.onBack}){
     _setListeners();
   }
@@ -85,10 +83,7 @@ class CompleteInstallationBloc extends BlocBase {
             subImageFiles.add(FileData(fileName: imageFiles[i].fileName,isClick: false,isUpload: true));
         }
           addUploadFiles.add(subImageFiles);
-          commonDialog(
-              Get.context!, Strings.uploadCompletionMsg, Strings.ok, () {
-
-          });
+          _showReturnMaterialPopup();
 
           DashboardService().createInstallSummary(
               '${EndPoints.refloor_auth}${appointmentData!.id}',
@@ -115,4 +110,140 @@ class CompleteInstallationBloc extends BlocBase {
     }
   }
 
+  void _showReturnMaterialPopup() {
+    showDialog(
+      context: Get.context!,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: const Color(0xFF586471),
+        contentPadding: const EdgeInsets.all(20),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Do you have any materials to return?',
+              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _showReturnMaterialInputDialog();
+                    },
+                    child: Container(
+                      height: 45,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF292562),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Center(
+                        child: Text('Yes', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      onMaterialsAnswered?.call();
+                    },
+                    child: Container(
+                      height: 45,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text('No', style: TextStyle(color: const Color(0xFF292562), fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showReturnMaterialInputDialog() {
+    final controller = TextEditingController();
+    showDialog(
+      context: Get.context!,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: const Color(0xFF586471),
+        contentPadding: const EdgeInsets.all(20),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Describe the materials to return',
+              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              style: const TextStyle(color: Colors.white),
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: 'Enter material description...',
+                hintStyle: const TextStyle(color: Colors.white54),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: const BorderSide(color: Colors.white54),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: const BorderSide(color: Colors.white),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            GestureDetector(
+              onTap: () {
+                if (controller.text.trim().isNotEmpty) {
+                  Navigator.pop(ctx);
+                  _submitReturnMaterial(controller.text.trim());
+                }
+              },
+              child: Container(
+                width: double.infinity,
+                height: 45,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF292562),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Center(
+                  child: Text('Submit', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _submitReturnMaterial(String materialText) {
+    _isLoading.add(true);
+    DashboardService().returningMaterial(
+      EndPoints.refloor_auth,
+      {'projectID': appointmentData!.projectId, 'returnedMaterial': materialText},
+      {'instance': EndPoints.env},
+    ).then((value) {
+      _isLoading.add(false);
+      onMaterialsAnswered?.call();
+    });
+  }
 }

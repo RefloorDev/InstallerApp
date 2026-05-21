@@ -53,6 +53,7 @@ class EndPoints {
 
   static EndPoint  sendInvoiceAmount(String token) => _getEndPointWithPath('${_api}UploadInstallerInvoice/refloor_auth=$token');
 
+  static EndPoint returningMaterial(String token) => _getEndPointWithPath('${_api}ReturningMaterial/refloor_auth=$token');
 
   static EndPoint _getEndPointWithPath(String path) {
     return EndPoint(base: _base, path: path);

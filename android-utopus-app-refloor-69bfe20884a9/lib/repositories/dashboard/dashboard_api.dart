@@ -18,7 +18,7 @@ abstract class DashboardAPI{
    Future<RequestResponse<List<ChecklistData>>> getCheckList(String token);
   Future<RequestResponse<InvoiceData>> getInvoiceDetails(String token,Map<String,dynamic> param);
   Future<RequestResponse<InvoiceData>> sendInvoiceAmount(String token,Map<String,dynamic> param);
-
+  Future<RequestResponse<dynamic>> returningMaterial(String token, Map<String, dynamic> body, Map<String, dynamic> param);
 
   Future<RequestResponse<List<AppointmentData>>> appointmentDetails(String token,Map<String,dynamic> param);
   Future<RequestResponse<AppointmentData>> confirmInstall(String token,Map<String,dynamic> param);
@@ -200,6 +200,16 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
       } else {
         return RequestResponse(error: result.error);
       }
+    });
+  }
+
+  @override
+  Future<RequestResponse<dynamic>> returningMaterial(String token, Map<String, dynamic> body, Map<String, dynamic> param) {
+    return make(RequestType.POST, EndPoints.returningMaterial(token),
+        body: body, params: param, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) return RequestResponse(data: result.data);
+      else return RequestResponse(error: result.error);
     });
   }
 
