@@ -7,8 +7,8 @@ class EndPoint {
 
 class EndPoints {
 
-  //  static String _devBase = "myx.ac";
-   static String _devBase = "dev.myx.ac";
+  static String _devBase = "dev.myx.ac";
+  static const String _odoostageBase = "odoostage.myx.ac";
 
   // prod myx.ac
   // dev https://dev.myx.ac/LighticoAPI
@@ -26,6 +26,10 @@ class EndPoints {
 
   //GetAppointmentDetails
   static EndPoint  appointmentDetails(String token) => _getEndPointWithPath('${_api}GetAppointments/refloor_auth=$token');
+
+  //GetInstallersReadyToPay
+  static EndPoint installersReadyToPay(String installerId) =>
+      _getEndPointWithPath('${_api}GetInstallersReadyToPay/refloor_auth=$refloor_auth$installerId');
   //confirm installation
   static EndPoint  confirmInstall(String token) => _getEndPointWithPath('${_api}ConfirmInstall/refloor_auth=$token');
   //confirm Arrival
@@ -53,7 +57,18 @@ class EndPoints {
 
   static EndPoint  sendInvoiceAmount(String token) => _getEndPointWithPath('${_api}UploadInstallerInvoice/refloor_auth=$token');
 
-  static EndPoint returningMaterial(String token) => _getEndPointWithPath('${_api}ReturningMaterial/refloor_auth=$token');
+  static EndPoint  submitPayApproval(String token) => _getEndPointWithPath('${_api}SubmitPayApproval/refloor_auth=$token');
+
+  static EndPoint  returningMaterial(String token) => _getEndPointWithPath('${_api}ReturningMaterial/refloor_auth=$token');
+
+  static EndPoint  createReceiptAdjustment(String token) => _getEndPointWithPath('/SA/CreateReceiptAdjustment/refloor_auth=$token');
+
+  // GetStaff — returns sub-staff where Parent_Staff__c = staffId
+  static EndPoint  getStaff(String staffId) => _getEndPointWithPath('${_api}GetStaff/refloor_auth=$refloor_auth$staffId');
+
+  static EndPoint get processCreditCardPayment => EndPoint(base: _odoostageBase, path: '/api/process_credit_card_payment');
+
+  static EndPoint get paymentAuthenticate => EndPoint(base: _odoostageBase, path: '/api/authenticate');
 
   static EndPoint _getEndPointWithPath(String path) {
     return EndPoint(base: _base, path: path);

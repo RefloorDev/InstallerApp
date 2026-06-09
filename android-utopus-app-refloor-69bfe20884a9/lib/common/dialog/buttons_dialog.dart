@@ -18,7 +18,7 @@ Future buttonsDialog(BuildContext context,String? title,String button,String nav
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ItemLabelText(text: title,fontColor: Colors.white,fontSize: 17.0,fontWight: FontWeight.w700,isFont: true,),
+              ItemLabelText(text: title,fontColor: Colors.white,fontSize: 17.0,fontWight: FontWeight.w700,isFont: true,textAlignment: TextAlign.center,),
               const SizedBox(height: 40,),
               Row(
                 children: [

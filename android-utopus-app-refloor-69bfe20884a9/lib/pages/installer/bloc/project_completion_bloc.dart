@@ -4,8 +4,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:reflore/common/validators/validators.dart';
-import 'package:reflore/di/app_injector.dart';
-import 'package:reflore/di/i_dashboard_page.dart';
 import 'package:reflore/model/appointment_data.dart';
 import 'package:reflore/repositories/dashboard/dashboard_api.dart';
 import 'package:rxdart/rxdart.dart';
@@ -61,13 +59,12 @@ printLog("activityType", appointmentData!.activityType);
             "customerPhone": number,
             "projectId": appointmentData!.projectId,
             "type": appointmentData!.activityType.toString().toLowerCase()
-          // }, {'instance': EndPoints.env}).then((value) {
-          }).then((value) {
+          }, {'instance': EndPoints.env}).then((value) {
             _isLoading.add(false);
             if (value.data != null) {
               commonDialog(context, Strings.completionCertificateMsg,
                   Strings.ok, () {
-                    Get.offAll(AppInjector.instance.dashboard());
+                    Get.until((route) => route.isFirst);
                   });
              /* _isLoading.add(true);
               DashboardService().jobCompletionCertificate({
@@ -80,7 +77,7 @@ printLog("activityType", appointmentData!.activityType);
                 if (value.data != null) {
                   commonDialog(context, Strings.completionCertificateMsg,
                       Strings.ok, () {
-                        Get.offAll(AppInjector.instance.dashboard());
+                        Get.until((route) => route.isFirst);
                       });
                 } else {
                   if (value.error != null) {

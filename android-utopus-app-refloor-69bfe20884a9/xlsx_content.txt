@@ -1,0 +1,27 @@
+PAYMENT ELIGIBILITY - BACKEND INTEGRATION REQUIREMENTS
+Summary of required updates for the GetAppointments (GET) and SubmitPayApproval (POST) APIs.
+1. GET API: GetAppointments (Load Approval Status)
+API Details	Current Issue	Action Required / Expected response		
+Endpoint URL:
+GET /I360/GetAppointments/refloor_auth=<token>/<salesperson_id>?instance=sandbox	The GET response currently DOES NOT return the payment approval status field ('pay_approved').
+
+As a result, status resets in the app every time the user refreshes or changes screens.	Please add the 'pay_approved' field back into each appointment object in the GET response JSON.
+
+Example Response Format Needed:
+{
+  "projectId": "a0XO400000AVLLlMAP",
+  "laborBillReportURL": "https://dev.myx.ac/...pdf",
+  "pay_approved": "Approved" | "Not Approved" | null
+}		
+2. POST API: SubmitPayApproval (Submit Actions)
+API Details	Button Clicked	Request Payload (JSON Body)	Salesforce Field to Update	Expected Behavior
+POST
+/I360/SubmitPayApproval/refloor_auth=<token>?instance=sandbox	APPROVE	{
+  "projectID": "<Salesforce_Project_ID>",
+  "pay_approved": "Approved"
+}	Project__c.Pay_Approved__c = 'Approved'	Updates Salesforce status, and subsequent GET calls should return "Approved"
+POST
+/I360/SubmitPayApproval/refloor_auth=<token>?instance=sandbox	CHANGE	{
+  "projectID": "<Salesforce_Project_ID>",
+  "pay_approved": "Not Approved"
+}	Project__c.Pay_Approved__c = 'Not Approved'	Updates Salesforce status, and subsequent GET calls should return "Not Approved"

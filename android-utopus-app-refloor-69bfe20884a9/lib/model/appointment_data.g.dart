@@ -53,7 +53,13 @@ AppointmentData _$AppointmentDataFromJson(Map<String, dynamic> json) =>
       json['installCoordinatorManagerPhone'] as String?,
       json['appointmentLongitude'] as String?,
       json['appointmentLatitude'] as String?,
-    );
+      appointmentId: json['appointmentId'] as String?,
+    )
+      ..payApproved =
+          AppointmentData._readPayApproved(json, 'payApproved') as String?
+      ..laborBillAmount =
+          AppointmentData._readLaborBillAmount(json, 'laborBillAmount')
+      ..balanceDue = AppointmentData._readBalanceDue(json, 'balanceDue');
 
 Map<String, dynamic> _$AppointmentDataToJson(AppointmentData instance) =>
     <String, dynamic>{
@@ -101,5 +107,9 @@ Map<String, dynamic> _$AppointmentDataToJson(AppointmentData instance) =>
       'installCoordinatorManager': instance.installCoordinatorManager,
       'appointmentLongitude': instance.appointmentLongitude,
       'appointmentLatitude': instance.appointmentLatitude,
+      'appointmentId': instance.appointmentId,
       'installCoordinatorManagerPhone': instance.installCoordinatorManagerPhone,
+      'payApproved': instance.payApproved,
+      'laborBillAmount': instance.laborBillAmount,
+      'balanceDue': instance.balanceDue,
     };

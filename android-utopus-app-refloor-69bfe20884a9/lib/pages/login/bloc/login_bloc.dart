@@ -9,7 +9,9 @@ import '../../../app/arch/bloc_provider.dart';
 import '../../../common/utilites/common_data.dart';
 import '../../../common/utilites/logger.dart';
 import '../../../manager/user_data_store/user_data_store.dart';
-import '../../../model/user_data.dart';
+import '../../../model/login_credentials.dart';
+import '../../../model/remember_me.dart';
+import '../../../repositories/dashboard/dashboard_api.dart';
 import '../../../repositories/end_point/end_point.dart';
 import '../../../repositories/login/login_api.dart';
 
@@ -115,7 +117,38 @@ class LoginBloc extends BlocBase {
           .login(data, {'instance': EndPoints.env}).then((value) async {
         _isLoading.add(false);
         if (value.data != null) {
+          printLog('SalespersonID', value.data!.SalespersonID);
+
+          // Check if this installer is a parent staff (has sub-staff)
+          if (value.data!.SalespersonID != null) {
+            try {
+              final staffResponse = await DashboardService().getStaff(
+                value.data!.SalespersonID!,
+                {'instance': EndPoints.env},
+              );
+              value.data!.isParentStaff =
+                  staffResponse.data != null && staffResponse.data!.isNotEmpty;
+              printLog('isParentStaff', value.data!.isParentStaff);
+            } catch (_) {
+              value.data!.isParentStaff = false;
+            }
+          }
+
           await userDataStore!.insert(value.data!);
+
+          if (isRemember) {
+            await userDataStore!.saveRememberMe(RememberMe(
+              email: _phone.value,
+              password: _password.value,
+              isRemember: true,
+            ));
+          } else {
+            await userDataStore!.deleteRememberMe();
+          }
+
+          await userDataStore!.saveLoginCredentials(
+            LoginCredentials(email: _phone.value, password: _password.value),
+          );
 
           Get.to(AppInjector.instance.dashboard());
         } else {

@@ -58,6 +58,7 @@ class InstallerDetailsBloc extends BlocBase {
   Stream<List<ChecklistData>> get checkList => _arrivalCheckList;
 
   Stream<InvoiceData> get invoiceDetailsData => _invoiceDetailsData;
+  dynamic get currentInvoiceAmount => _invoiceDetailsData.hasValue ? _invoiceDetailsData.value.laborBillAmount : null;
 
   Sink<List<ChecklistData>> get addCompleteCheckList => _completeCheckList;
   Stream<List<ChecklistData>> get completeCheckList => _completeCheckList;
@@ -82,12 +83,21 @@ class InstallerDetailsBloc extends BlocBase {
   List<ChecklistData> list=[];
 
 
-  InstallerDetailsBloc({this.userDataStore,this.type,this.appointmentData}){
+  bool isParentStaff = false;
+  int installerUser = 0;
+  InstallerDetailsBloc({this.userDataStore, this.type, this.appointmentData}){
    // _setListeners();
     _installerData.add(appointmentData!);
+    _loadUserFlags();
     getInvoice();
 
     
+  }
+
+  _loadUserFlags() async {
+    final u = await userDataStore?.getUser();
+    isParentStaff = u?.isParentStaff ?? false;
+    installerUser = u?.installerUser ?? 0;
   }
 
   _setListeners() async {
@@ -130,14 +140,16 @@ class InstallerDetailsBloc extends BlocBase {
         if (value.data != null) {
           addIsArrival.add(true);
         } else {
-          if (value.error!.errors != null) {
-            if (value.error!.errors!.isNotEmpty) {
-              _errMsg.add(value.error!.errors![0].message!);
-              printLog("error message", value.error!.errors![0].message);
+          if (value.error != null) {
+            if (value.error!.errors != null) {
+              if (value.error!.errors!.isNotEmpty) {
+                _errMsg.add(value.error!.errors![0].message!);
+                printLog("error message", value.error!.errors![0].message);
+              }
+            } else {
+              _errMsg.add(value.error!.error!);
+              printLog("error message", value.error!.error);
             }
-          } else {
-            _errMsg.add(value.error!.error!);
-            printLog("error message", value.error!.error);
           }
         }
       });
@@ -151,8 +163,8 @@ class InstallerDetailsBloc extends BlocBase {
     if(await CommonData.checkConnectivity()!=ConnectivityResult.none) {
       _isLoading.add(true);
       DashboardService().getCheckList(
-          '${EndPoints.refloor_auth}${type}').then((value) {
-          // {'instance': EndPoints.env}).then((value) {
+          '${EndPoints.refloor_auth}${type.toLowerCase()}',
+          {'instance': EndPoints.env, 'id': appointmentData!.id}).then((value) {
         _isLoading.add(false);
         if (value.data != null) {
           if(type=="Completion") {
@@ -161,14 +173,16 @@ class InstallerDetailsBloc extends BlocBase {
             addCheckList.add(value.data!);
           }
         } else {
-          if (value.error!.errors != null) {
-            if (value.error!.errors!.isNotEmpty) {
-              _errMsg.add(value.error!.errors![0].message!);
-              printLog("error message", value.error!.errors![0].message);
+          if (value.error != null) {
+            if (value.error!.errors != null) {
+              if (value.error!.errors!.isNotEmpty) {
+                _errMsg.add(value.error!.errors![0].message!);
+                printLog("error message", value.error!.errors![0].message);
+              }
+            } else if (value.error!.error != null) {
+              _errMsg.add(value.error!.error!);
+              printLog("error message", value.error!.error);
             }
-          } else {
-            _errMsg.add(value.error!.error!);
-            printLog("error message", value.error!.error);
           }
         }
       });
@@ -177,9 +191,9 @@ class InstallerDetailsBloc extends BlocBase {
     }
   }
 
-  getInvoice() async{
-    var user= await userDataStore!.getUser();
-    if(await CommonData.checkConnectivity()!=ConnectivityResult.none) {
+  getInvoice() async {
+    var user = await userDataStore!.getUser();
+    if (await CommonData.checkConnectivity() != ConnectivityResult.none) {
       _isLoading.add(true);
       DashboardService().getInvoiceDetails(
           '${EndPoints.refloor_auth}${appointmentData!.projectId}',
@@ -188,50 +202,49 @@ class InstallerDetailsBloc extends BlocBase {
         if (value.data != null) {
           _invoiceDetailsData.add(value.data!);
         } else {
-          if (value.error!.errors != null) {
-            if (value.error!.errors!.isNotEmpty) {
-              _errMsg.add(value.error!.errors![0].message!);
-              printLog("error message", value.error!.errors![0].message);
+          if (value.error != null) {
+            if (value.error!.errors != null) {
+              if (value.error!.errors!.isNotEmpty) {
+                _errMsg.add(value.error!.errors![0].message!);
+                printLog("error message", value.error!.errors![0].message);
+              }
+            } else {
+              _errMsg.add(value.error!.error!);
+              printLog("error message", value.error!.error);
             }
-          } else {
-            _errMsg.add(value.error!.error!);
-            printLog("error message", value.error!.error);
           }
         }
       });
-    }else{
+    } else {
       _errMsg.add('No Internet Connection!');
     }
   }
 
-  sendInvoiceAmount(String amount) async{
-    var user= await userDataStore!.getUser();
-    if(await CommonData.checkConnectivity()!=ConnectivityResult.none) {
+  sendInvoiceAmount(String amount) async {
+    var user = await userDataStore!.getUser();
+    if (await CommonData.checkConnectivity() != ConnectivityResult.none) {
       _isLoading.add(true);
       DashboardService().sendInvoiceAmount(
           '${EndPoints.refloor_auth}${appointmentData!.projectId}/$amount',
           {'instance': EndPoints.env}).then((value) {
         _isLoading.add(false);
         if (value.data != null) {
-
           addIsInvoice.add(true);
-          Get.to(AppInjector.instance.completeInstallation(
-             type!, appointmentData, lastUpload, (list) {lastUpload = list;
-          }))!.then((val) {});
-         // _invoiceDetailsData.add(value.data!);
         } else {
-          if (value.error!.errors != null) {
-            if (value.error!.errors!.isNotEmpty) {
-              _errMsg.add(value.error!.errors![0].message!);
-              printLog("error message", value.error!.errors![0].message);
+          if (value.error != null) {
+            if (value.error!.errors != null) {
+              if (value.error!.errors!.isNotEmpty) {
+                _errMsg.add(value.error!.errors![0].message!);
+                printLog("error message", value.error!.errors![0].message);
+              }
+            } else {
+              _errMsg.add(value.error!.error!);
+              printLog("error message", value.error!.error);
             }
-          } else {
-            _errMsg.add(value.error!.error!);
-            printLog("error message", value.error!.error);
           }
         }
       });
-    }else{
+    } else {
       _errMsg.add('No Internet Connection!');
     }
   }
@@ -257,8 +270,8 @@ class InstallerDetailsBloc extends BlocBase {
      _isLoading.add(true);
     DashboardService().imageUpload(
           '${EndPoints.refloor_auth}${appointmentData!.id}/before',
-         formData).then((value) {
-//  {'instance': EndPoints.env}, formData).then((value) {
+          {'instance': EndPoints.env}, formData).then((value) {
+
         printLog("Response", value.data);
         if (value.data != null) {
           if(value.data!.success!="false"){
@@ -301,5 +314,34 @@ class InstallerDetailsBloc extends BlocBase {
 
   arrvialCheck(){
     getCheckList("Arrival");
+  }
+
+  returningMaterial(BuildContext context, String materialText, Function() onSuccess) async {
+    if (await CommonData.checkConnectivity() != ConnectivityResult.none) {
+      _isLoading.add(true);
+      final Map<String, dynamic> body = {
+        'projectID': appointmentData!.projectId,
+        'returnedMaterial': materialText,
+      };
+      DashboardService().returningMaterial(
+          EndPoints.refloor_auth,
+          body,
+          {'instance': EndPoints.env}).then((value) {
+        _isLoading.add(false);
+        if (value.data != null) {
+          onSuccess();
+        } else {
+          if (value.error != null) {
+            if (value.error!.errors != null && value.error!.errors!.isNotEmpty) {
+              _errMsg.add(value.error!.errors![0].message!);
+            } else if (value.error!.error != null) {
+              _errMsg.add(value.error!.error!);
+            }
+          }
+        }
+      });
+    } else {
+      _errMsg.add('No Internet Connection!');
+    }
   }
 }

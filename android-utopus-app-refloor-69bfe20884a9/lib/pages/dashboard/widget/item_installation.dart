@@ -16,6 +16,8 @@ import 'package:reflore/di/i_installer_page.dart';
 import 'package:reflore/model/appointment_data.dart';
 import 'package:reflore/pages/dashboard/bloc/dashboard_bloc.dart';
 import 'package:url_launcher/url_launcher.dart' hide map;
+import 'package:reflore/common/dialog/collect_payment_dialog.dart';
+import 'package:reflore/pages/installer/bloc/installer_bloc.dart';
 
 import '../../../common/dialog/common_dialog.dart';
 import '../../../common/utilites/strings.dart';
@@ -47,7 +49,7 @@ Widget itemInstallation(BuildContext context,int type,DashboardBloc? bloc,Appoin
          Row(
            children: [
              Expanded(flex:3,child: ItemLabelText(text: Strings.type,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:RefloreColors.login_icon_color ,)),
-             Expanded(flex:5,child: ItemLabelText(text: type==0?Strings.installation:Strings.services,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:Colors.white ,))
+             Expanded(flex:5,child: ItemLabelText(text: type==0?Strings.installation:type==1?Strings.services:Strings.collectPayment,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:Colors.white ,))
 
            ],
          ),
@@ -174,7 +176,7 @@ Widget itemInstallation(BuildContext context,int type,DashboardBloc? bloc,Appoin
                mainAxisAlignment: MainAxisAlignment.start,
                crossAxisAlignment: CrossAxisAlignment.start,
                children: [
-                 ItemLabelText(text: '${data.projectCoordinator}',textAlignment: TextAlign.start,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:Colors.white ,),
+                 ItemLabelText(text: data.projectCoordinator ?? '',textAlignment: TextAlign.start,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:Colors.white ,),
                  GestureDetector(
                      onTap: () async {
                        if(data.projectCoordinatorPhone!.isNotEmpty&&data.projectCoordinatorPhone!=null){
@@ -207,7 +209,7 @@ Widget itemInstallation(BuildContext context,int type,DashboardBloc? bloc,Appoin
                mainAxisAlignment: MainAxisAlignment.start,
                crossAxisAlignment: CrossAxisAlignment.start,
                children: [
-                 ItemLabelText(text: '${data.installCoordinatorManager}',textAlignment: TextAlign.start,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:Colors.white ,),
+                 ItemLabelText(text: data.installCoordinatorManager ?? '',textAlignment: TextAlign.start,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:Colors.white ,),
                  GestureDetector(
                      onTap: () async {
                        // printLog("call Data", "'tel:${data.installCoordinatorManagerPhone}'");
@@ -245,7 +247,7 @@ Widget itemInstallation(BuildContext context,int type,DashboardBloc? bloc,Appoin
                mainAxisAlignment: MainAxisAlignment.start,
                crossAxisAlignment: CrossAxisAlignment.start,
                children: [
-                 ItemLabelText(text: '${data.installationManager}',textAlignment: TextAlign.start,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:Colors.white ,),
+                 ItemLabelText(text: data.installationManager ?? '',textAlignment: TextAlign.start,fontSize: 14.0,isFont: true,fontWight: FontWeight.w700,fontColor:Colors.white ,),
                  GestureDetector(
                      onTap: () async {
                       // printLog("call Data", "'tel:${data.installationManagerPhone}'");
@@ -307,8 +309,8 @@ Widget itemInstallation(BuildContext context,int type,DashboardBloc? bloc,Appoin
              );
            }).toList(),
          ),
-         if(type==0)SizedBox(height: 15,),
-         if(type==0) GestureDetector(
+         if(type==0 && !(bloc?.isParentStaff ?? false))SizedBox(height: 15,),
+         if(type==0 && !(bloc?.isParentStaff ?? false)) GestureDetector(
            onTap: () {
 
              if(data.laborBillReportURL!=null&&data.laborBillReportURL!.isNotEmpty){
@@ -386,8 +388,11 @@ Widget itemInstallation(BuildContext context,int type,DashboardBloc? bloc,Appoin
          const SizedBox(height: 50,),
 
         GestureDetector(
-             onTap: (){
-               if(data.isInstallConfirmed!){
+             onTap: () async {
+               if (type == 2) {
+                 if (!context.mounted) return;
+                 collectPaymentDialog(context, data, InstallerDetailsBloc(userDataStore: bloc!.userDataStore, type: type, appointmentData: data), (isVerify) {});
+               } else if(data.isInstallConfirmed!){
                  Get.to(AppInjector.instance.installerDetails(type,data))!.then((value) => bloc!.setListeners());
                  //Get.to(AppInjector.instance.projectCompletion(type,data))!.then((value) => bloc!.setListeners());
 
@@ -396,7 +401,7 @@ Widget itemInstallation(BuildContext context,int type,DashboardBloc? bloc,Appoin
                }
 
              },
-             child: myButton(width: MediaQuery.of(context).size.width,height: 57,child: Center(child: ItemLabelText(text: data.isInstallConfirmed!?Strings.openProject:Strings.confirm,fontSize: 16.0,isFont: true,fontWight: FontWeight.w600,fontColor:Colors.white ,)))),
+             child: myButton(width: MediaQuery.of(context).size.width,height: 57,child: Center(child: ItemLabelText(text: type == 2 ? Strings.collectPayment : (data.isInstallConfirmed!?Strings.openProject:Strings.confirm),fontSize: 16.0,isFont: true,fontWight: FontWeight.w600,fontColor:Colors.white ,)))),
          const SizedBox(height: 30,),
        ],
      ),

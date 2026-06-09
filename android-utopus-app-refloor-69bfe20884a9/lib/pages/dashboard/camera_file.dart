@@ -349,6 +349,7 @@ class _CameraFileState extends State<CameraFile> with TickerProviderStateMixin {
         ],
         elevation: 0,
         backgroundColor: Colors.transparent,
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       backgroundColor: Theme.of(context).colorScheme.background,
       extendBody: true,

@@ -46,6 +46,7 @@ class AppointmentData {
   String? installCoordinatorManager;
   String? appointmentLongitude;
   String? appointmentLatitude;
+  String? appointmentId;
   AppointmentData(
       this.startDate,
       this.endDate,
@@ -89,11 +90,27 @@ class AppointmentData {
       this.installationManager,
       this.installationManagerPhone,
       this.installCoordinatorManager,
-      this.installCoordinatorManagerPhone,this.appointmentLongitude,this.appointmentLatitude);
+      this.installCoordinatorManagerPhone,this.appointmentLongitude,this.appointmentLatitude,{this.appointmentId});
 
   String? installCoordinatorManagerPhone;
+  @JsonKey(readValue: _readPayApproved)
+  String? payApproved;
+  @JsonKey(readValue: _readLaborBillAmount)
+  dynamic laborBillAmount;
+  @JsonKey(readValue: _readBalanceDue)
+  dynamic balanceDue;
 
+  static Object? _readPayApproved(Map json, String key) {
+    return json['payApproved'] ?? json['pay_approved'];
+  }
 
+  static Object? _readLaborBillAmount(Map json, String key) {
+    return json['laborBillAmount'] ?? json['labor_bill_amount'];
+  }
+
+  static Object? _readBalanceDue(Map json, String key) {
+    return json['balanceDue'] ?? json['balance_due'] ?? json['balanceAmount'] ?? json['balance_amount'];
+  }
 
   factory AppointmentData.fromJson(Map<String,dynamic> json) => _$AppointmentDataFromJson(json);
   Map<String,dynamic> toJson()=> _$AppointmentDataToJson(this);

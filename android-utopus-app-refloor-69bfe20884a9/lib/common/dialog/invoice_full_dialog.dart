@@ -24,7 +24,7 @@ Future invoiceFullDialog(BuildContext context,AppointmentData data,InstallerDeta
   final TextEditingController customerName=TextEditingController();
   final TextEditingController contractorName=TextEditingController();
   final TextEditingController amount=TextEditingController();
-  final TextEditingController date=TextEditingController();
+  final TextEditingController date=TextEditingController(text: DateFormat('MM/dd/yyyy').format(DateTime.now()));
 
 
   return showGeneralDialog(
@@ -56,11 +56,15 @@ Future invoiceFullDialog(BuildContext context,AppointmentData data,InstallerDeta
               builder: (context, si) {
 
                 if(si.data!=null){
-                  projectType.text=si.data!.type ?? '';
-                  customerName.text=si.data!.customerName ?? '';
-                  contractorName.text=si.data!.installationCrewName ?? '';
-                  amount.text=(si.data!.laborBillAmount!=null)?si.data!.laborBillAmount.toString():'';
-                  //date.text=DateFormat('dd-MM-yyyy').format(DateTime.now()).toString();
+                  projectType.text=si.data!.type ?? data.activityType ?? '';
+                  customerName.text=si.data!.customerName ?? data.prospectName ?? '';
+                  contractorName.text=si.data!.installationCrewName ?? data.assignedToName ?? '';
+                  amount.text=(si.data!.laborBillAmount!=null)?si.data!.laborBillAmount.toString():(data.laborBillAmount!=null?data.laborBillAmount.toString():'');
+                } else {
+                  projectType.text=data.activityType ?? '';
+                  customerName.text=data.prospectName ?? '';
+                  contractorName.text=data.assignedToName ?? '';
+                  amount.text=data.laborBillAmount!=null?data.laborBillAmount.toString():'';
                 }
                 return Column(
                   children: [
@@ -319,8 +323,10 @@ Future invoiceFullDialog(BuildContext context,AppointmentData data,InstallerDeta
                         if(amount.text.isNotEmpty){
                           if(date.text.isNotEmpty){
                             bloc!.sendInvoiceAmount(amount.text);
-                           // onClick(true);
-                            Navigator.of(context).pop();
+                            commonDialog(context, "Invoice submitted successfully!", Strings.ok, () {
+                              onClick(true);
+                              Navigator.of(context).pop();
+                            });
                           }else{
                             commonDialog(context, "Please select date", Strings.ok, () {});
                           }

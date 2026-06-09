@@ -8,11 +8,17 @@ class UserData {
   String? SalespersonName;
   @JsonKey(defaultValue: '')
   String? ShowCustomerPhone;
+  @JsonKey(defaultValue: false)
+  bool isParentStaff;
+  @JsonKey(name: 'installer_user', defaultValue: 0)
+  int installerUser;
 
   UserData(
       this.SalespersonID,
       this.SalespersonName,
-      this.ShowCustomerPhone);
+      this.ShowCustomerPhone,
+      {this.isParentStaff = false,
+      this.installerUser = 0});
 
 
 

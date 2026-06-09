@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +10,7 @@ import 'package:map_launcher/map_launcher.dart';
 import 'package:reflore/app/arch/bloc_provider.dart';
 import 'package:reflore/common/button/my_button.dart';
 import 'package:reflore/common/dialog/checklist_full_dialog.dart';
+import 'package:reflore/common/dialog/collect_payment_dialog.dart';
 import 'package:reflore/common/dialog/invoice_full_dialog.dart';
 import 'package:reflore/common/dialog/pdf_full_dialog.dart';
 import 'package:reflore/common/load_container/load_container.dart';
@@ -63,8 +62,9 @@ class InstallerDetailsState extends State<InstallerDetails> {
         appBar: AppBar(
           centerTitle: true,
           backgroundColor: RefloreColors.toolbarColor,
+          iconTheme: const IconThemeData(color: Colors.white),
           title: ItemLabelText(
-              text: Strings.instDetails,
+              text: bloc!.type == 1 ? Strings.serviceDetails : Strings.instDetails,
               fontSize: 18.0,
               fontWight: FontWeight.w600,
               isFont: true,
@@ -371,7 +371,7 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                               children: [
                                                 ItemLabelText(
                                                   text:
-                                                      '${bloc!.appointmentData!.projectCoordinator}',
+                                                      bloc!.appointmentData!.projectCoordinator ?? '',
                                                   textAlignment:
                                                       TextAlign.start,
                                                   fontSize: 14.0,
@@ -449,7 +449,7 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                               children: [
                                                 ItemLabelText(
                                                   text:
-                                                      '${bloc!.appointmentData!.installCoordinatorManager}',
+                                                      bloc!.appointmentData!.installCoordinatorManager ?? '',
                                                   textAlignment:
                                                       TextAlign.start,
                                                   fontSize: 14.0,
@@ -532,7 +532,7 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                               children: [
                                                 ItemLabelText(
                                                   text:
-                                                      '${bloc!.appointmentData!.installationManager}',
+                                                      bloc!.appointmentData!.installationManager ?? '',
                                                   textAlignment:
                                                       TextAlign.start,
                                                   fontSize: 14.0,
@@ -652,11 +652,11 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                     const SizedBox(
                                       height: 10,
                                     ),
-                                    // if (bloc!.type == 0) // V1 changes
+                                    // if (bloc!.type == 0)
                                       const SizedBox(
                                         height: 15,
                                       ),
-                                    // if (bloc!.type == 0)   // V1 cahanges
+                                    // if (bloc!.type == 0)
                                       GestureDetector(
                                         onTap: () {
                                           bloc!.addTabSelect.add(0);
@@ -704,6 +704,42 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                             )),
                                       ),
                                     const SizedBox(
+                                        height: 15,
+                                      ),
+                                      GestureDetector(
+                                        onTap: () async {
+                                          bloc!.addTabSelect.add(5);
+                                          bloc!.addIsArrival.add(false);
+
+                                          if (!context.mounted) return;
+                                          collectPaymentDialog(context, bloc!.appointmentData!, bloc!, (value) {
+                                            bloc!.addIsInvoice.add(value);
+                                          });
+                                        },
+                                        child: myButton(
+                                            width: Get.width,
+                                            height: 57,
+                                            isChange: st.data == 5 ? 1 : 0,
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(
+                                                  left: 8.0, right: 8.0),
+                                              child: Row(
+                                                children: [
+                                                  ItemLabelText(
+                                                    text:
+                                                        ' 2. Collect Payment',
+                                                    fontColor: Colors.white,
+                                                    fontWight: FontWeight.w600,
+                                                    isFont: true,
+                                                    fontSize: 16.0,
+                                                  ),
+                                                  const Spacer(),
+                                                  Icon(Icons.payment, color: Colors.white),
+                                                ],
+                                              ),
+                                            )),
+                                      ),
+                                    const SizedBox(
                                       height: 15,
                                     ),
                                     GestureDetector(
@@ -732,8 +768,7 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                               children: [
                                                 ItemLabelText(
                                                   text:
-                                                      // '${(bloc!.type == 0) ? "2. " : "1. "}${Strings.confirmYourArrival}',
-                                                      ' 2. ${Strings.confirmYourArrival}',  // V1 changes
+                                                      ' 3. ${Strings.confirmYourArrival}',
                                                   fontColor: Colors.white,
                                                   fontWight: FontWeight.w600,
                                                   isFont: true,
@@ -744,162 +779,71 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                             ),
                                           )),
                                     ),
-                                    StreamBuilder<List<FileData>>(
-                                        initialData: [],
-                                        stream:  bloc!.uploadFiles,
-                                        builder: (b,sf){
-                                          return    StreamBuilder<bool>(
-                                              initialData: false,
-                                              stream: bloc!.isArrival,
-                                              builder: (b, si) {
-                                                return (si.data == true ||sf.data!.isNotEmpty)
-                                                    ? Column(
-                                                  mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                                  crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                                  children: [
-                                                    const SizedBox(
-                                                      height: 10,
+                                    StreamBuilder<bool>(
+                                      initialData: false,
+                                      stream: bloc!.isArrivalCheck,
+                                      builder: (context, sArrivalCheck) {
+                                        return Column(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const SizedBox(height: 15),
+                                            Center(
+                                              child: (!sArrivalCheck.data!)
+                                                  ? GestureDetector(
+                                                      onTap: () {
+                                                        bloc!.arrvialCheck();
+                                                        checklistDialog(context, bloc!, 0, (value) {
+                                                          bloc!.addArrivalCheck.add(value);
+                                                        });
+                                                      },
+                                                      child: myButton(
+                                                          width: Get.width * 0.7,
+                                                          height: 42,
+                                                          isChange: 0,
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.all(8.0),
+                                                            child: Center(
+                                                              child: ItemLabelText(
+                                                                text: Strings.arrivalChecklist,
+                                                                fontColor: Colors.white,
+                                                                fontWight: FontWeight.w600,
+                                                                isFont: true,
+                                                                fontSize: 16.0,
+                                                              ),
+                                                            ),
+                                                          )),
+                                                    )
+                                                  : GestureDetector(
+                                                      onTap: () {
+                                                        uploadDialog(context, InstallerDetailsState.bloc!, () {});
+                                                      },
+                                                      child: myButton(
+                                                          width: Get.width * 0.7,
+                                                          height: 42,
+                                                          isChange: 0,
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.all(8.0),
+                                                            child: Row(
+                                                              children: [
+                                                                ItemLabelText(
+                                                                  text: Strings.arrivalPhoto,
+                                                                  fontColor: Colors.white,
+                                                                  fontWight: FontWeight.w600,
+                                                                  isFont: true,
+                                                                  fontSize: 16.0,
+                                                                ),
+                                                                const Spacer(),
+                                                                SvgPicture.asset('assets/icons/upload.svg')
+                                                              ],
+                                                            ),
+                                                          )),
                                                     ),
-                                                    /*ItemLabelText(text: Strings.confirmAgree,isFont: true,fontSize: 16.0,fontWight: FontWeight.w400,fontColor: Colors.white,),
-                                      const SizedBox(
-                                        height: 15,
-                                      ),
-                                      StreamBuilder<bool>(
-                                          initialData: false,
-                                          stream: bloc!.workOrder,
-                                          builder: (context, s) {
-                                            return InkWell(
-                                              onTap: (){
-                                                bloc!.addWorkOrder.add(s.data==true?false:true);
-                                              },
-                                              child: Row(
-                                                children: [
-                                                  SvgPicture.asset('assets/icons/uncheck.svg'),
-                                                  const SizedBox(width: 10,),
-                                                  ItemLabelText(text: Strings.workOrder,fontColor: Colors.white,fontSize: 16.0,isFont: true,fontWight: FontWeight.w400,)
-                                                ],
-                                              ),
-                                            );
-                                          }
-                                      ),
-                                      const SizedBox(
-                                        height: 15,
-                                      ),
-                                      StreamBuilder<bool>(
-                                          initialData: false,
-                                          stream: bloc!.leveling,
-                                          builder: (context, s) {
-                                            return InkWell(
-                                              onTap: (){
-                                                bloc!.addLeveling.add(s.data==true?false:true);
-                                              },
-                                              child: Row(
-                                                children: [
-                                                  SvgPicture.asset('assets/icons/uncheck.svg'),
-                                                  const SizedBox(width: 10,),
-                                                  ItemLabelText(text: Strings.properLeveling,fontColor: Colors.white,fontSize: 16.0,isFont: true,fontWight: FontWeight.w400,)
-                                                ],
-                                              ),
-                                            );
-                                          }
-                                      ),*/
-                                                    const SizedBox(
-                                                      height: 25,
-                                                    ),
-                                                    StreamBuilder<bool>(
-                                                      initialData: false,
-                                                      stream: bloc!.isArrivalCheck,
-                                                      builder: (context, si) {
-                                                        return (!si.data!)?GestureDetector(
-                                                          onTap: () {
-                                                            bloc!.arrvialCheck();
-                                                            checklistDialog(context,bloc!,0,(value){
-                                                              bloc!.addArrivalCheck.add(value);
-
-                                                            });
-                                                          },
-                                                          child: Center(
-                                                            child: myButton(
-                                                                width:
-                                                                Get.width * 0.7,
-                                                                height: 42,
-                                                                isChange: 0,
-                                                                child: Padding(
-                                                                  padding:
-                                                                  const EdgeInsets
-                                                                      .all(8.0),
-                                                                  child: Center(
-                                                                    child: ItemLabelText(
-                                                                      text: Strings
-                                                                          .arrivalChecklist,
-                                                                      fontColor:
-                                                                      Colors
-                                                                          .white,
-                                                                      fontWight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                      isFont:
-                                                                      true,
-                                                                      fontSize:
-                                                                      16.0,
-                                                                    ),
-                                                                  ),
-                                                                )),
-                                                          ),
-                                                        ): GestureDetector(
-                                                          onTap: () {
-                                                            uploadDialog(
-                                                                context,
-                                                                InstallerDetailsState
-                                                                    .bloc!,
-                                                                    () {});
-                                                          },
-                                                          child: Center(
-                                                            child: myButton(
-                                                                width:
-                                                                Get.width * 0.7,
-                                                                height: 42,
-                                                                isChange: 0,
-                                                                child: Padding(
-                                                                  padding:
-                                                                  const EdgeInsets
-                                                                      .all(8.0),
-                                                                  child: Row(
-                                                                    children: [
-                                                                      ItemLabelText(
-                                                                        text: Strings
-                                                                            .arrivalPhoto,
-                                                                        fontColor:
-                                                                        Colors
-                                                                            .white,
-                                                                        fontWight:
-                                                                        FontWeight
-                                                                            .w600,
-                                                                        isFont:
-                                                                        true,
-                                                                        fontSize:
-                                                                        16.0,
-                                                                      ),
-                                                                      const Spacer(),
-                                                                      SvgPicture.asset(
-                                                                          'assets/icons/upload.svg')
-                                                                    ],
-                                                                  ),
-                                                                )),
-                                                          ),
-                                                        );
-                                                      }
-                                                    ),
-
-
-
-                                                  ],
-                                                )
-                                                    : const SizedBox();
-                                              });
-                                        }),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    ),
 
                                     const SizedBox(
                                       height: 15,
@@ -938,8 +882,7 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                               children: [
                                                 ItemLabelText(
                                                   text:
-                                                      // '${(bloc!.type == 0) ? "3. " : '2. '}${Strings.salesSummaryReport}',
-                                                      ' 3. ${Strings.salesSummaryReport}', // V1 changes
+                                                      ' 4. ${Strings.salesSummaryReport}',
                                                   fontColor: Colors.white,
                                                   fontWight: FontWeight.w600,
                                                   isFont: true,
@@ -952,11 +895,9 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                             ),
                                           )),
                                     ),
-                                    // if (bloc!.type == 0)  // V1 changes
-                                      const SizedBox(
-                                        height: 15,
-                                      ),
-                                    // if (bloc!.type == 0) // V1 changes
+                                    if (!bloc!.isParentStaff)
+                                      const SizedBox(height: 15),
+                                    if (!bloc!.isParentStaff)
                                       GestureDetector(
                                         onTap: () {
                                           bloc!.addTabSelect.add(3);
@@ -990,7 +931,7 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                                 children: [
                                                   ItemLabelText(
                                                     text:
-                                                        '4. ${Strings.laborBill}',
+                                                        ' 5. ${Strings.laborBill}',
                                                     fontColor: Colors.white,
                                                     fontWight: FontWeight.w600,
                                                     isFont: true,
@@ -1019,57 +960,44 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                                 bloc!.setCompleteList();
                                                 bloc!.addTabSelect.add(4);
                                                 bloc!.addIsArrival.add(false);
-                                                if (bloc!.isConfirmArrivalCompleted) {
 
-                                                  if(sc.data!){
-                                                     if(si.data!){
-                                                       Get.to(AppInjector.instance
-                                                           .completeInstallation(
-                                                           bloc!.type!,
-                                                           bloc!.appointmentData,
-                                                           bloc!.lastUpload, (list) {
-                                                         bloc!.lastUpload = list;
-                                                       }))!
-                                                           .then((val) {});
-                                                     }else{
-                                                       invoiceFullDialog(context,bloc!.appointmentData!,bloc!,(value) async {
-                                                         bloc!.addIsInvoice.add(value);
-                                                         Get.to(AppInjector.instance
-                                                             .completeInstallation(
-                                                             bloc!.type!,
-                                                             bloc!.appointmentData,
-                                                             bloc!.lastUpload, (list) {
-                                                           bloc!.lastUpload = list;
-                                                         }))!.then((val) {});
-                                                       });
-                                                     }
+                                                if (!bloc!.isConfirmArrivalCompleted) {
+                                                  commonDialog(context, "Please upload the photos to complete installation", Strings.ok, () {});
+                                                  return;
+                                                }
 
-                                                  }else{
-                                                    checklistDialog(context,bloc!,1,(value) async {
-                                                      bloc!.addCompleteCheck.add(value);
-                                                      await Future.delayed(Duration(seconds: 1));
-                                                      invoiceFullDialog(context,bloc!.appointmentData!,bloc!,(value){
+                                                void goToCompleteInstallation() {
+                                                  Get.to(AppInjector.instance.completeInstallation(
+                                                    bloc!.type!,
+                                                    bloc!.appointmentData,
+                                                    bloc!.lastUpload,
+                                                    (list) { bloc!.lastUpload = list; },
+                                                  ))!.then((val) {});
+                                                }
 
-                                                      });
-                                                    });
-                                                  }
-
-
-
-                                                } else {
-                                                  commonDialog(context,"Please upload the photos to complete installation",Strings.ok,(){
-
+                                                void openInvoiceDialog() {
+                                                  invoiceFullDialog(context, bloc!.appointmentData!, bloc!, (value) {
+                                                    bloc!.addIsInvoice.add(value);
+                                                    goToCompleteInstallation();
                                                   });
-                                                  /*Get.snackbar(
-                                                    "Error",
-                                                    "Please upload the photos to complete installation",
-                                                    colorText: Colors.white,
-                                                    backgroundColor: Colors.red,
-                                                    icon: const Icon(
-                                                      Icons.error_outline,
-                                                      color: Colors.white,
-                                                    ),
-                                                  );*/
+                                                }
+
+                                                if (sc.data!) {
+                                                  if (si.data! || bloc!.isParentStaff) {
+                                                    goToCompleteInstallation();
+                                                  } else {
+                                                    openInvoiceDialog();
+                                                  }
+                                                } else {
+                                                  checklistDialog(context, bloc!, 1, (value) async {
+                                                    bloc!.addCompleteCheck.add(value);
+                                                    await Future.delayed(Duration(seconds: 1));
+                                                    if (bloc!.isParentStaff) {
+                                                      goToCompleteInstallation();
+                                                    } else {
+                                                      openInvoiceDialog();
+                                                    }
+                                                  });
                                                 }
                                               },
                                               child: myButton(
@@ -1083,8 +1011,7 @@ class InstallerDetailsState extends State<InstallerDetails> {
                                                       children: [
                                                         ItemLabelText(
                                                           text:
-                                                              // '${(bloc!.type == 0) ? "5. " : "3. "}${'Complete ${bloc!.appointmentData!.activityType == "Service" ? "Service" : 'Installation'}'}',
-                                                                ' 5. ${'Complete ${bloc!.appointmentData!.activityType == "Service" ? "Service" : 'Installation'}'}', // V1 changes
+                                                              ' 6. ${'Complete ${bloc!.appointmentData!.activityType == "Service" ? "Service" : 'Installation'}'}',
                                                           fontColor: Colors.white,
                                                           fontWight: FontWeight.w600,
                                                           isFont: true,

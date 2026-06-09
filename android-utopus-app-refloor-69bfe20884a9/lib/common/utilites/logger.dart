@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 
 printLog(String title, dynamic message) {
- /* debugPrint("-----------APPLOG::$title-----------");
+  debugPrint("-----------APPLOG::$title-----------");
   debugPrint(message.toString());
-  debugPrint("----------------------------");*/
+  debugPrint("----------------------------");
 }
 
 void printWrapped(String text) {

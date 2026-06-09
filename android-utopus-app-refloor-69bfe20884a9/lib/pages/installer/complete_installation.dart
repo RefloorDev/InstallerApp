@@ -23,6 +23,7 @@ import '../../common/label/item_label_text.dart';
 import '../../common/utilites/common_data.dart';
 import '../../common/utilites/reflore_colors.dart';
 import '../../common/utilites/strings.dart';
+import 'package:reflore/common/dialog/buttons_dialog.dart';
 
 class CompleteInstallationPage extends StatefulWidget {
   const CompleteInstallationPage({super.key});
@@ -33,13 +34,16 @@ class CompleteInstallationPage extends StatefulWidget {
 
 class CompleteInstallationState extends State<CompleteInstallationPage> {
   CompleteInstallationBloc? bloc;
+  bool _canPop = false;
   bool _materialsAnswered = false;
 
   @override
   void initState() {
     bloc = BlocProvider.of(context);
     bloc!.onMaterialsAnswered = () {
-      if (mounted) setState(() => _materialsAnswered = true);
+      if (mounted) {
+        setState(() => _materialsAnswered = true);
+      }
     };
     validateErrorMsg();
     super.initState();
@@ -52,23 +56,69 @@ class CompleteInstallationState extends State<CompleteInstallationPage> {
         stream: bloc!.uploadFiles,
         builder: (context, sp) {
           printLog("title", bloc!.isUploadAfterCompleted);
-        return Scaffold(
-          backgroundColor: RefloreColors.app_bg,
-          appBar: AppBar(
-            centerTitle: true,
-            leading: IconButton(icon: Icon(Icons.arrow_back),onPressed: (){
-              bloc!.onBack!(sp.data!);
-              Navigator.of(context).pop();
-            },),
-            backgroundColor: RefloreColors.toolbarColor,
-            title: ItemLabelText(
-                text:'Complete ${bloc!.appointmentData!.activityType=="Service"?"Service":'Installation'}',
-                fontSize: 18.0,
-                fontWight: FontWeight.w600,
-                isFont: true,
-                fontColor: Colors.white),
-
-          ),
+        return PopScope(
+          canPop: _canPop || (sp.data == null || sp.data!.isEmpty),
+          onPopInvoked: (didPop) async {
+            if (didPop) {
+              return;
+            }
+            buttonsDialog(
+              context,
+              "Are you sure you want to go back? Any unsaved photos will be lost.",
+              Strings.yes,
+              Strings.cancel,
+              (type) {
+                if (type == 0) {
+                  bloc!.onBack!(sp.data!);
+                  setState(() {
+                    _canPop = true;
+                  });
+                  Navigator.of(context).pop();
+                }
+              },
+            );
+          },
+          child: Scaffold(
+            backgroundColor: RefloreColors.app_bg,
+            appBar: AppBar(
+              centerTitle: true,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+                onPressed: () {
+                  if (sp.data != null && sp.data!.isNotEmpty) {
+                    buttonsDialog(
+                      context,
+                      "Are you sure you want to go back? Any unsaved photos will be lost.",
+                      Strings.yes,
+                      Strings.cancel,
+                      (type) {
+                        if (type == 0) {
+                          bloc!.onBack!(sp.data!);
+                          setState(() {
+                            _canPop = true;
+                          });
+                          Navigator.of(context).pop();
+                        }
+                      },
+                    );
+                  } else {
+                    bloc!.onBack!(sp.data!);
+                    setState(() {
+                      _canPop = true;
+                    });
+                    Navigator.of(context).pop();
+                  }
+                },
+              ),
+              backgroundColor: RefloreColors.toolbarColor,
+              title: ItemLabelText(
+                  text:'Complete ${bloc!.appointmentData!.activityType=="Service"?"Service":'Installation'}',
+                  fontSize: 18.0,
+                  fontWight: FontWeight.w600,
+                  isFont: true,
+                  fontColor: Colors.white),
+  
+            ),
          body: LoaderContainer(
            stream: bloc!.isLoading,
            child: SingleChildScrollView(
@@ -262,8 +312,7 @@ class CompleteInstallationState extends State<CompleteInstallationPage> {
                      height: 10,
                    ),
                    Column(
-                    //  children: ['All Rooms - From the Doorway', 'All Corners - of Each Room', 'All Transitions','All Moldings','All Stairs & Landings','All Toilets, Appliances, and Reconnections','All Non-Ordinary Installation Areas','A ‘REFLOOR’ Sign in the Yard']
-                      children: ['All Areas - From Doorway', 'All Stairs and Landings', 'Any Non-Ordinary Installation Areas', 'All Transitions and Moldings', 'If Applicable [in each area]:', 'Completed Rip and Haul [Before and After]', 'Completed Prep / Leveling [Inel. Primer]', 'Completed Vapor Barrier', 'Completed Plywood'] //V1 Changes
+                     children: ['All Rooms - From the Doorway', 'All Corners - of Each Room', 'All Transitions','All Moldings','All Stairs & Landings','All Toilets, Appliances, and Reconnections','All Non-Ordinary Installation Areas','A ‘REFLOOR’ Sign in the Yard']
                          .map((s) {
                        return Column(
                          children: [
@@ -397,11 +446,10 @@ class CompleteInstallationState extends State<CompleteInstallationPage> {
                        fontSize: 14.0,
                        fontWight: FontWeight.w600,
                        isFont: true,
-                       textAlignment: TextAlign.center,
                      ),
-                     const SizedBox(height: 20),
+                     SizedBox(height: 20),
                      GestureDetector(
-                       onTap: () {
+                       onTap: () async {
                          Get.to(AppInjector.instance.projectCompletion(bloc!.type!, bloc!.appointmentData));
                        },
                        child: myButton(
@@ -422,10 +470,12 @@ class CompleteInstallationState extends State<CompleteInstallationPage> {
                  ],
                ),
              ),
-           ),
-         ),);
-      }
-    );
+            ),
+          ),
+         ),
+        );
+       }
+     );
   }
 
 

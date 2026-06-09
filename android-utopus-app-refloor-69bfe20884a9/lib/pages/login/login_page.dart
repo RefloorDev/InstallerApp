@@ -13,7 +13,6 @@ import 'package:reflore/pages/login/bloc/login_bloc.dart';
 
 import '../../common/button/my_button.dart';
 import '../../common/dialog/common_dialog.dart';
-import '../../common/utilites/common_data.dart';
 import '../../common/utilites/strings.dart';
 
 class LoginPage extends StatefulWidget {
@@ -32,11 +31,24 @@ class LoginPageState extends State<LoginPage> {
    bloc=BlocProvider.of(context);
    validateErrorMsg();
     super.initState();
-
-
+    loadRememberMe();
+  }
+  void loadRememberMe() async {
+    final rememberMe = await bloc!.userDataStore?.getRememberMe();
+    if (!mounted) return;
+    if (rememberMe != null && rememberMe.isRemember) {
+      setState(() {
+        user.text = rememberMe.email;
+        password.text = rememberMe.password;
+      });
+      bloc!.addPhone.add(rememberMe.email);
+      bloc!.password.add(rememberMe.password);
+      bloc!.isSaveData(true);
+    }
   }
   void validateErrorMsg() {
     bloc!.errMsg.listen((event) {
+      if (!mounted) return;
       if(event.isNotEmpty){
         commonDialog(context,event,Strings.ok,(){
           user.text="";
@@ -105,34 +117,32 @@ class LoginPageState extends State<LoginPage> {
                    },
                  ),
                  const SizedBox(height: 20,),
-                 StreamBuilder<bool>(
-                   initialData: false,
-                   stream: bloc!.isSave,
-                   builder: (context, s) {
-                     return InkWell(
-                       onTap: (){
-                         bloc!.addIsSave.add(s.data==true?false:true);
-                       },
-                       child: Row(
-                         children: [
-                           StreamBuilder<bool>(
-                             initialData: false,
-                             stream: bloc!.isSave,
-                             builder: (context, c) {
-                               return Checkbox(value: c.data, onChanged: (val){
-                                 printLog("title",val);
-                                 bloc!.isSaveData(val!);
-                               },activeColor: RefloreColors.app_color);
-                             }
-                           ),
-                           //SvgPicture.asset('assets/icons/uncheck.svg'),
-                           const SizedBox(width: 5,),
-                           ItemLabelText(text: 'Remember me',fontColor: Colors.white,fontSize: 16.0,isFont: true,fontWight: FontWeight.w400,)
-                         ],
-                       ),
-                     );
-                   }
-                 ),
+                  StreamBuilder<bool>(
+                    initialData: false,
+                    stream: bloc!.isSave,
+                    builder: (context, s) {
+                      return InkWell(
+                        onTap: (){
+                          bloc!.isSaveData(s.data == true ? false : true);
+                        },
+                        child: Row(
+                          children: [
+                            Checkbox(
+                              value: s.data,
+                              onChanged: (val) {
+                                printLog("title", val);
+                                bloc!.isSaveData(val!);
+                              },
+                              activeColor: RefloreColors.app_color,
+                            ),
+                            //SvgPicture.asset('assets/icons/uncheck.svg'),
+                            const SizedBox(width: 5,),
+                            ItemLabelText(text: 'Remember me',fontColor: Colors.white,fontSize: 16.0,isFont: true,fontWight: FontWeight.w400,)
+                          ],
+                        ),
+                      );
+                    }
+                  ),
                  const SizedBox(height: 25,),
                  GestureDetector(
                      onTap: (){

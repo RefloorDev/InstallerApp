@@ -42,9 +42,12 @@ abstract class BaseAPIService {
 
     Uri uri;
 
-    final allParams = {'instance': EndPoints.env, ...?params};
-    allParams.removeWhere((key, value) => value == "null");
-    uri = Uri.https(endpoint.base, endpoint.path, Map.from(allParams));
+    if (params != null && params.isNotEmpty) {
+      params.removeWhere((key, value) => value == "null");
+      uri = Uri.https(endpoint.base, endpoint.path, Map.from(params));
+    } else {
+      uri = Uri.https(endpoint.base, endpoint.path);
+    }
 
     printLog('Request URI', uri.toString());
     printLog('Request type', type.toString());
@@ -83,7 +86,10 @@ abstract class BaseAPIService {
 
     return result.then((value) {
       if(value!=null){
-        final decoded = json.decode(utf8.decode(value.bodyBytes));
+        final body = utf8.decode(value.bodyBytes);
+        printLog("response statusCode", value.statusCode);
+        printLog("response raw body", body);
+        final decoded = body.trim().isEmpty ? null : json.decode(body);
         printLog("response", decoded);
 
         if (value.statusCode >= 200 && value.statusCode < 300) {
@@ -104,9 +110,13 @@ abstract class BaseAPIService {
         Map<String, dynamic>? params,
         String contentType = ContentType.json}){
 
-    final dioParams = {'instance': EndPoints.env, ...?params};
-    dioParams.removeWhere((key, value) => value == "null");
-    final uri = Uri.https(endpoint.base, endpoint.path, Map.from(dioParams));
+    Uri uri;
+    if (params != null && params.isNotEmpty) {
+      params.removeWhere((key, value) => value == "null");
+      uri = Uri.https(endpoint.base, endpoint.path, Map.from(params));
+    } else {
+      uri = Uri.https(endpoint.base, endpoint.path);
+    }
     return  Dio().post(uri.toString(),data: body,options: Options(contentType: 'multipart/form-data',
         followRedirects: false,
         validateStatus: (status) {
