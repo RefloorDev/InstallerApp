@@ -110,59 +110,57 @@ static Future<ConnectivityResult> checkConnectivity() async {
 
 
   static Future<void> openInGoogleMaps(String address) async {
-    final String url = 'https://www.google.com/maps/search/?api=1&query=$address';
-    if (await canLaunch(url)) {
-      await launch(url);
+    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$address');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
     } else {
-      throw 'Could not launch $url';
+      throw 'Could not launch $uri';
     }
   }
 
   static Future<void> openInAppleMaps(String address) async {
-    final String url = 'https://maps.apple.com/?ll=$address';
-    if (await canLaunch(url)) {
-      await launch(url);
+    final uri = Uri.parse('https://maps.apple.com/?ll=$address');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
     } else {
-      throw 'Could not launch $url';
+      throw 'Could not launch $uri';
     }
   }
 
-  static  Future<void> openInWaze(String address) async {
-
-    var url = 'waze://?ll=${address}&navigate=yes';
-    printLog("url", url);
-    if (await canLaunch(url)) {
-      await launch(url);
+  static Future<void> openInWaze(String address) async {
+    final uri = Uri.parse('waze://?ll=$address&navigate=yes');
+    printLog("url", uri.toString());
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
     } else {
-      throw 'Could not launch $url';
+      throw 'Could not launch $uri';
     }
-
   }
 
-  static  Future<void> getDirectionsGoogleMaps(String endAddress) async {
-    final String url = 'https://www.google.com/maps/dir/?api=1&origin=&destination=$endAddress';
-    if (await canLaunch(url)) {
-      await launch(url);
+  static Future<void> getDirectionsGoogleMaps(String endAddress) async {
+    final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&origin=&destination=$endAddress');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
     } else {
-      throw 'Could not launch $url';
+      throw 'Could not launch $uri';
     }
   }
 
   static Future<void> getDirectionsAppleMaps(String endAddress) async {
-    final String url = 'https://maps.apple.com/?saddr=&daddr=$endAddress';
-    if (await canLaunch(url)) {
-      await launch(url);
+    final uri = Uri.parse('https://maps.apple.com/?saddr=&daddr=$endAddress');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
     } else {
-      throw 'Could not launch $url';
+      throw 'Could not launch $uri';
     }
   }
 
   static Future<void> getDirectionsWaze(String endAddress) async {
-    final String url = 'waze://ul?ll=$endAddress&navigate=yes';
-    if (await canLaunch(url)) {
-      await launch(url);
+    final uri = Uri.parse('waze://ul?ll=$endAddress&navigate=yes');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
     } else {
-      throw 'Could not launch $url';
+      throw 'Could not launch $uri';
     }
   }
 

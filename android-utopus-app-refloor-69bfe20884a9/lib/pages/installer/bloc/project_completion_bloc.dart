@@ -79,7 +79,7 @@ printLog("activityType", appointmentData!.activityType);
                 if (value.data != null) {
                   commonDialog(context, Strings.completionCertificateMsg,
                       Strings.ok, () {
-                        Get.offAll(AppInjector.instance.dashboard());
+                        Get.until((route) => route.isFirst);
                       });
                 } else {
                   if (value.error != null) {

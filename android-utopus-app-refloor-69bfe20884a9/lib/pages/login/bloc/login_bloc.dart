@@ -9,7 +9,9 @@ import '../../../app/arch/bloc_provider.dart';
 import '../../../common/utilites/common_data.dart';
 import '../../../common/utilites/logger.dart';
 import '../../../manager/user_data_store/user_data_store.dart';
-import '../../../model/user_data.dart';
+import '../../../model/login_credentials.dart';
+import '../../../model/remember_me.dart';
+import '../../../repositories/dashboard/dashboard_api.dart';
 import '../../../repositories/end_point/end_point.dart';
 import '../../../repositories/login/login_api.dart';
 
@@ -113,23 +115,66 @@ class LoginBloc extends BlocBase {
       _isLoading.add(true);
       LoginService()
           .login(data, {'instance': EndPoints.env}).then((value) async {
-        _isLoading.add(false);
-        if (value.data != null) {
-          await userDataStore!.insert(value.data!);
+        try {
+          if (value.data != null) {
+            printLog('SalespersonID', value.data!.SalespersonID);
 
-          Get.to(AppInjector.instance.dashboard());
-        } else {
-          if (value.error != null) {
-            if (value.error!.errors != null) {
-              if (value.error!.errors!.isNotEmpty) {
-                _errMsg.add(value.error!.errors![0].message!);
-                printLog("error message", value.error!.errors![0].message);
+            // isParentStaff here means "this installer IS a sub-crew" (their own
+            // Staff record has a value in Parent_Staff__c) — NOT "this installer
+            // has sub-crews". The UI hides Labor Bill / Payment Eligibility when
+            // this is true, since sub-crews should not see their parent's data.
+            if (value.data!.SalespersonID != null) {
+              try {
+                final staffResponse = await DashboardService()
+                    .getAllStaff({'instance': EndPoints.env});
+                final ownRecords = staffResponse.data?.where(
+                    (staff) => staff.id == value.data!.SalespersonID);
+                final ownRecord =
+                    (ownRecords != null && ownRecords.isNotEmpty)
+                        ? ownRecords.first
+                        : null;
+                value.data!.isParentStaff =
+                    (ownRecord?.parentStaffId ?? '').isNotEmpty;
+                printLog('isParentStaff (has a parent / is sub-crew)',
+                    value.data!.isParentStaff);
+              } catch (_) {
+                value.data!.isParentStaff = false;
               }
+            }
+
+            await userDataStore!.insert(value.data!);
+
+            if (isRemember) {
+              await userDataStore!.saveRememberMe(RememberMe(
+                email: _phone.value,
+                password: _password.value,
+                isRemember: true,
+              ));
             } else {
-              _errMsg.add(value.error!.error!);
-              printLog("error message", value.error!.error);
+              await userDataStore!.deleteRememberMe();
+            }
+
+            await userDataStore!.saveLoginCredentials(
+              LoginCredentials(
+                  email: _phone.value, password: _password.value),
+            );
+
+            Get.to(AppInjector.instance.dashboard());
+          } else {
+            if (value.error != null) {
+              if (value.error!.errors != null) {
+                if (value.error!.errors!.isNotEmpty) {
+                  _errMsg.add(value.error!.errors![0].message!);
+                  printLog("error message", value.error!.errors![0].message);
+                }
+              } else {
+                _errMsg.add(value.error!.error!);
+                printLog("error message", value.error!.error);
+              }
             }
           }
+        } finally {
+          _isLoading.add(false);
         }
       });
     } else {
