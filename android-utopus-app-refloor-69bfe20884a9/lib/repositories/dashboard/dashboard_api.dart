@@ -5,7 +5,10 @@ import 'package:reflore/model/checklist_data.dart';
 import 'package:reflore/model/invoice_data.dart';
 
 import '../../../model/base_response/request_response.dart';
+import '../../../model/base_response/request_error.dart';
 import '../../model/appointment_data.dart';
+import '../../model/installer_ready_to_pay_data.dart';
+import '../../model/staff_data.dart';
 import '../../model/work_flow.dart';
 import '../base/base_api_service.dart';
 import '../end_point/end_point.dart';
@@ -14,7 +17,7 @@ import 'package:dio/dio.dart';
 
 abstract class DashboardAPI{
 
-  Future<RequestResponse<List<ChecklistData>>> getCheckList(String token,Map<String,dynamic> param);
+  Future<RequestResponse<List<ChecklistData>>> getCheckList(String token, Map<String,dynamic> param);
   Future<RequestResponse<InvoiceData>> getInvoiceDetails(String token,Map<String,dynamic> param);
   Future<RequestResponse<InvoiceData>> sendInvoiceAmount(String token,Map<String,dynamic> param);
 
@@ -28,7 +31,15 @@ abstract class DashboardAPI{
   Future<RequestResponse<WorkFlow>> lightCoWorkFlow(Map<String,dynamic> body,Map<String,dynamic> param);
   Future<RequestResponse<AppointmentData>> jobCompletionCertificate(Map<String,dynamic> body,Map<String,dynamic> param);
 
-
+  Future<RequestResponse<dynamic>> submitPayApproval(String token, Map<String, dynamic> body, Map<String, dynamic> param);
+  Future<RequestResponse<dynamic>> createReceiptAdjustment(String token, Map<String, dynamic> body, Map<String, dynamic> param);
+  Future<RequestResponse<dynamic>> returningMaterial(String token, Map<String, dynamic> body, Map<String, dynamic> param);
+  Future<RequestResponse<List<InstallerReadyToPayData>>> getInstallersReadyToPay(String installerId, Map<String, dynamic> param);
+  Future<RequestResponse<List<InstallerReadyToPayData>>> getInstallersReadyToPayForInstallers(List<String> installerIds, Map<String, dynamic> param);
+  Future<RequestResponse<List<StaffData>>> getStaff(String staffId, Map<String, dynamic> param);
+  Future<RequestResponse<List<StaffData>>> getAllStaff(Map<String, dynamic> param);
+  Future<RequestResponse<dynamic>> processCreditCardPayment(Map<String, dynamic> body, Map<String, dynamic> param);
+  Future<RequestResponse<String>> authenticateForPayment(Map<String, String> formFields);
 }
 class DashboardService extends BaseAPIService implements DashboardAPI{
   DashboardService();
@@ -49,7 +60,7 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
   }
 
   @override
-  Future<RequestResponse<List<ChecklistData>>> getCheckList(String token,Map<String,dynamic> param) {
+  Future<RequestResponse<List<ChecklistData>>> getCheckList(String token, Map<String,dynamic> param) {
     return make(RequestType.GET, EndPoints.getCheckList(token),params: param,contentType: ContentType.json)
         .then((result) {
       if (result.data != null) {
@@ -181,6 +192,142 @@ class DashboardService extends BaseAPIService implements DashboardAPI{
       } else {
         return RequestResponse(error: result.error);
       }
+    });
+  }
+
+  @override
+  Future<RequestResponse<dynamic>> submitPayApproval(String token, Map<String, dynamic> body, Map<String, dynamic> param) {
+    return make(RequestType.POST, EndPoints.submitPayApproval(token), body: body, params: param, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) {
+        return RequestResponse(data: result.data);
+      } else {
+        return RequestResponse(error: result.error);
+      }
+    });
+  }
+
+  @override
+  Future<RequestResponse<dynamic>> createReceiptAdjustment(String token, Map<String, dynamic> body, Map<String, dynamic> param) {
+    final cleanToken = token.replaceAll('/', '');
+    final queryParams = {
+      'instance': EndPoints.env,
+      ...param,
+    };
+    printLog('createReceiptAdjustment token', cleanToken);
+    printLog('createReceiptAdjustment body', body);
+    printLog('createReceiptAdjustment params', queryParams);
+    return make(RequestType.POST, EndPoints.createReceiptAdjustment(cleanToken), body: body, params: queryParams, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) {
+        return RequestResponse(data: result.data);
+      } else {
+        return RequestResponse(error: result.error);
+      }
+    });
+  }
+
+  @override
+  Future<RequestResponse<dynamic>> returningMaterial(String token, Map<String, dynamic> body, Map<String, dynamic> param) {
+    return make(RequestType.POST, EndPoints.returningMaterial(token), body: body, params: param, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) {
+        return RequestResponse(data: result.data);
+      } else {
+        return RequestResponse(error: result.error);
+      }
+    });
+  }
+
+  @override
+  Future<RequestResponse<List<InstallerReadyToPayData>>> getInstallersReadyToPay(String installerId, Map<String, dynamic> param) {
+    return make(RequestType.GET, EndPoints.installersReadyToPay(installerId), params: param, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) {
+        List dynamicList = result.data.map((c) => InstallerReadyToPayData.fromJson(c)).toList();
+        List<InstallerReadyToPayData> items = List<InstallerReadyToPayData>.from(dynamicList);
+        return RequestResponse(data: items);
+      } else {
+        return RequestResponse(error: result.error);
+      }
+    });
+  }
+
+  @override
+  Future<RequestResponse<List<InstallerReadyToPayData>>> getInstallersReadyToPayForInstallers(List<String> installerIds, Map<String, dynamic> param) {
+    final Map<String, dynamic> mergedParams = Map<String, dynamic>.from(param)
+      ..['installerIds'] = installerIds;
+    return make(RequestType.GET, EndPoints.installersReadyToPayForInstallers, params: mergedParams, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) {
+        List dynamicList = result.data.map((c) => InstallerReadyToPayData.fromJson(c)).toList();
+        List<InstallerReadyToPayData> items = List<InstallerReadyToPayData>.from(dynamicList);
+        return RequestResponse(data: items);
+      } else {
+        return RequestResponse(error: result.error);
+      }
+    });
+  }
+
+  @override
+  Future<RequestResponse<List<StaffData>>> getStaff(String staffId, Map<String, dynamic> param) {
+    return make(RequestType.GET, EndPoints.getStaff(staffId), params: param, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) {
+        List dynamicList = (result.data as List).map((c) => StaffData.fromJson(c)).toList();
+        return RequestResponse(data: List<StaffData>.from(dynamicList));
+      } else {
+        return RequestResponse(error: result.error);
+      }
+    });
+  }
+
+  @override
+  Future<RequestResponse<List<StaffData>>> getAllStaff(Map<String, dynamic> param) {
+    return make(RequestType.GET, EndPoints.getAllStaff, params: param, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) {
+        List dynamicList = (result.data as List).map((c) => StaffData.fromJson(c)).toList();
+        return RequestResponse(data: List<StaffData>.from(dynamicList));
+      } else {
+        return RequestResponse(error: result.error);
+      }
+    });
+  }
+
+  @override
+  Future<RequestResponse<dynamic>> processCreditCardPayment(Map<String, dynamic> body, Map<String, dynamic> param) {
+    return make(RequestType.POST, EndPoints.processCreditCardPayment, body: body, params: param.isNotEmpty ? param : null, contentType: ContentType.json)
+        .then((result) {
+      if (result.data != null) {
+        return RequestResponse(data: result.data);
+      } else {
+        return RequestResponse(error: result.error);
+      }
+    });
+  }
+
+  @override
+  Future<RequestResponse<String>> authenticateForPayment(Map<String, String> formFields) {
+    return make(RequestType.POST, EndPoints.paymentAuthenticate, body: formFields, contentType: ContentType.formUrlEncoded)
+        .then((result) {
+      if (result.data != null && result.data is Map) {
+        final body = result.data as Map<String, dynamic>;
+        if (body['result'] == 'Success' && body['values'] is List) {
+          final values = body['values'] as List<dynamic>;
+          if (values.isNotEmpty) {
+            printLog('authenticateForPayment keys', (values[0] as Map).keys.toList());
+            final entry = values[0] as Map<String, dynamic>;
+            final token = entry['token'] ?? entry['SalespersonID'] ?? entry['salesperson_id'];
+            if (token != null) {
+              return RequestResponse<String>(data: token.toString());
+            }
+          }
+        }
+        final message = body['message']?.toString() ?? 'Authentication failed';
+        return RequestResponse<String>(error: RequestError.singleMessage(message));
+      }
+      return RequestResponse<String>(error: result.error);
     });
   }
 }

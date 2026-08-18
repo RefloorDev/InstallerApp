@@ -23,6 +23,7 @@ import '../../common/label/item_label_text.dart';
 import '../../common/utilites/common_data.dart';
 import '../../common/utilites/reflore_colors.dart';
 import '../../common/utilites/strings.dart';
+import 'package:reflore/common/dialog/buttons_dialog.dart';
 
 class CompleteInstallationPage extends StatefulWidget {
   const CompleteInstallationPage({super.key});
@@ -33,10 +34,17 @@ class CompleteInstallationPage extends StatefulWidget {
 
 class CompleteInstallationState extends State<CompleteInstallationPage> {
   CompleteInstallationBloc? bloc;
+  bool _canPop = false;
+  bool _materialsAnswered = false;
 
   @override
   void initState() {
     bloc = BlocProvider.of(context);
+    bloc!.onMaterialsAnswered = () {
+      if (mounted) {
+        setState(() => _materialsAnswered = true);
+      }
+    };
     validateErrorMsg();
     super.initState();
   }
@@ -48,23 +56,69 @@ class CompleteInstallationState extends State<CompleteInstallationPage> {
         stream: bloc!.uploadFiles,
         builder: (context, sp) {
           printLog("title", bloc!.isUploadAfterCompleted);
-        return Scaffold(
-          backgroundColor: RefloreColors.app_bg,
-          appBar: AppBar(
-            centerTitle: true,
-            leading: IconButton(icon: Icon(Icons.arrow_back),onPressed: (){
-              bloc!.onBack!(sp.data!);
-              Navigator.of(context).pop();
-            },),
-            backgroundColor: RefloreColors.toolbarColor,
-            title: ItemLabelText(
-                text:'Complete ${bloc!.appointmentData!.activityType=="Service"?"Service":'Installation'}',
-                fontSize: 18.0,
-                fontWight: FontWeight.w600,
-                isFont: true,
-                fontColor: Colors.white),
-
-          ),
+        return PopScope(
+          canPop: _canPop || (sp.data == null || sp.data!.isEmpty),
+          onPopInvoked: (didPop) async {
+            if (didPop) {
+              return;
+            }
+            buttonsDialog(
+              context,
+              "Are you sure you want to go back? Any unsaved photos will be lost.",
+              Strings.yes,
+              Strings.cancel,
+              (type) {
+                if (type == 0) {
+                  bloc!.onBack!(sp.data!);
+                  setState(() {
+                    _canPop = true;
+                  });
+                  Navigator.of(context).pop();
+                }
+              },
+            );
+          },
+          child: Scaffold(
+            backgroundColor: RefloreColors.app_bg,
+            appBar: AppBar(
+              centerTitle: true,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+                onPressed: () {
+                  if (sp.data != null && sp.data!.isNotEmpty) {
+                    buttonsDialog(
+                      context,
+                      "Are you sure you want to go back? Any unsaved photos will be lost.",
+                      Strings.yes,
+                      Strings.cancel,
+                      (type) {
+                        if (type == 0) {
+                          bloc!.onBack!(sp.data!);
+                          setState(() {
+                            _canPop = true;
+                          });
+                          Navigator.of(context).pop();
+                        }
+                      },
+                    );
+                  } else {
+                    bloc!.onBack!(sp.data!);
+                    setState(() {
+                      _canPop = true;
+                    });
+                    Navigator.of(context).pop();
+                  }
+                },
+              ),
+              backgroundColor: RefloreColors.toolbarColor,
+              title: ItemLabelText(
+                  text:'Complete ${bloc!.appointmentData!.activityType=="Service"?"Service":'Installation'}',
+                  fontSize: 18.0,
+                  fontWight: FontWeight.w600,
+                  isFont: true,
+                  fontColor: Colors.white),
+  
+            ),
          body: LoaderContainer(
            stream: bloc!.isLoading,
            child: SingleChildScrollView(
@@ -385,31 +439,43 @@ class CompleteInstallationState extends State<CompleteInstallationPage> {
                              )),
                        ),*/
                    SizedBox(height: 25,),
-                   (sp.data!.isNotEmpty&&sp.data![0].isUpload!)?GestureDetector(
-                     onTap: () async {
-                       Get.to(AppInjector.instance.projectCompletion(bloc!.type!,bloc!.appointmentData));
-                     },
-                     child: myButton(
-                         width: MediaQuery.of(context).size.width * 0.85,
-                         height: 57,
-                         child: Center(
-                             child: ItemLabelText(
-                               text: Strings.sendCertificate,
-                               fontColor: Colors.white,
-                               fontSize: 14.0,
-                               fontWight: FontWeight.w600,
-                               isFont: true,
-                             ))),
-                   ):SizedBox()
+                   if (_materialsAnswered) ...[
+                     ItemLabelText(
+                       text: Strings.uploadCompletionMsg,
+                       fontColor: Colors.green,
+                       fontSize: 14.0,
+                       fontWight: FontWeight.w600,
+                       isFont: true,
+                     ),
+                     SizedBox(height: 20),
+                     GestureDetector(
+                       onTap: () async {
+                         Get.to(AppInjector.instance.projectCompletion(bloc!.type!, bloc!.appointmentData));
+                       },
+                       child: myButton(
+                           width: MediaQuery.of(context).size.width * 0.85,
+                           height: 57,
+                           child: Center(
+                               child: ItemLabelText(
+                                 text: Strings.sendCertificate,
+                                 fontColor: Colors.white,
+                                 fontSize: 14.0,
+                                 fontWight: FontWeight.w600,
+                                 isFont: true,
+                               ))),
+                     ),
+                   ]
 
 
                  ],
                ),
              ),
-           ),
-         ),);
-      }
-    );
+            ),
+          ),
+         ),
+        );
+       }
+     );
   }
 
 

@@ -24,16 +24,20 @@ class SplashWidget extends StatelessWidget {
           height: MediaQuery.of(context).size.height,
           width: MediaQuery.of(context).size.width,
           color: RefloreColors.app_color.withOpacity(0.85),
-          child:  Center(child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Image.asset('assets/icons/app_logo.png'),
-              //if(child!=null)ItemLabelText(text: Strings.appName,fontColor: RefloreColors.logo_yellow,fontSize: 24.0,fontWight: FontWeight.w600,),
-              //ItemLabelText(text: Strings.projectPerfect,fontColor: Colors.white,fontSize: 14.0,fontWight: FontWeight.w600,isFont: true,),
-              if(child!=null)child!,
-            ],
-          )),
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Image.asset('assets/icons/app_logo.png'),
+                  //if(child!=null)ItemLabelText(text: Strings.appName,fontColor: RefloreColors.logo_yellow,fontSize: 24.0,fontWight: FontWeight.w600,),
+                  //ItemLabelText(text: Strings.projectPerfect,fontColor: Colors.white,fontSize: 14.0,fontWight: FontWeight.w600,isFont: true,),
+                  if(child!=null)child!,
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

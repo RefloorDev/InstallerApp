@@ -43,11 +43,16 @@ abstract class BaseAPIService {
     Uri uri;
 
     if (params != null && params.isNotEmpty) {
-      params.removeWhere((key, value) => value == "null");
-      //dev
-     // uri = Uri.https(endpoint.base, endpoint.path, Map.from(params));
-      //prod
-     uri = Uri.https(endpoint.base, endpoint.path/*, Map.from(params)*/);
+      final Map<String, dynamic> mutableParams = Map<String, dynamic>.from(params);
+      mutableParams.removeWhere((key, value) => value == "null");
+      if (EndPoints.isProduction) {
+        mutableParams.remove('instance');
+      }
+      if (mutableParams.isNotEmpty) {
+        uri = Uri.https(endpoint.base, endpoint.path, Map.from(mutableParams));
+      } else {
+        uri = Uri.https(endpoint.base, endpoint.path);
+      }
     } else {
       uri = Uri.https(endpoint.base, endpoint.path);
     }
@@ -89,7 +94,16 @@ abstract class BaseAPIService {
 
     return result.then((value) {
       if(value!=null){
-        final decoded = json.decode(utf8.decode(value.bodyBytes));
+        final body = utf8.decode(value.bodyBytes);
+        printLog("response statusCode", value.statusCode);
+        printLog("response raw body", body);
+        dynamic decoded;
+        try {
+          decoded = body.trim().isEmpty ? null : json.decode(body);
+        } catch (e) {
+          printLog("response JSON decode error", e);
+          decoded = null;
+        }
         printLog("response", decoded);
 
         if (value.statusCode >= 200 && value.statusCode < 300) {
@@ -112,8 +126,16 @@ abstract class BaseAPIService {
 
     Uri uri;
     if (params != null && params.isNotEmpty) {
-      params.removeWhere((key, value) => value == "null");
-      uri = Uri.https(endpoint.base, endpoint.path, Map.from(params));
+      final Map<String, dynamic> mutableParams = Map<String, dynamic>.from(params);
+      mutableParams.removeWhere((key, value) => value == "null");
+      if (EndPoints.isProduction) {
+        mutableParams.remove('instance');
+      }
+      if (mutableParams.isNotEmpty) {
+        uri = Uri.https(endpoint.base, endpoint.path, Map.from(mutableParams));
+      } else {
+        uri = Uri.https(endpoint.base, endpoint.path);
+      }
     } else {
       uri = Uri.https(endpoint.base, endpoint.path);
     }

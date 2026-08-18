@@ -1,6 +1,6 @@
-# reflore
+# Installer-FE-V1
 
-A new Flutter project.
+A Flutter project for the Qreams Installer App frontend.
 
 ## Getting Started
 

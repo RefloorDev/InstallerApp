@@ -1,0 +1,306 @@
+REFLOOR INSTALLER APP
+Technical Status Report
+Date: 21 May 2026   |   Platform: Flutter (iOS & Android)   |   Environment: Sandbox
+1. Overview
+This document outlines the current development status of the Refloor Installer mobile application. It covers all completed features, pending items, API integration status, required inputs from the backend and design teams, and full API request parameters for reference.
+2. Environment & Configuration
+Item
+Value
+Base URL
+dev.myx.ac
+API Prefix
+/I360/
+Environment
+Sandbox
+Query Parameter
+instance=sandbox  (sent on every request)
+Auth Token
+Static base64 token passed as path segment:refloor_auth=cmVmbG9vcmxsYy1XSDhaQjcuNjRXS09EOjE2MDczZmQ1...==/ 
+3. API Integration Status
+#
+API Name
+Method
+Endpoint
+Status
+Notes
+1
+AuthenticateStaff
+POST
+/I360/AuthenticateStaff
+✅ Working
+Login
+2
+GetAppointments
+GET
+/I360/GetAppointments/refloor_auth=token
+✅ Working
+Missing pay_approved & balanceAmount in response
+3
+ConfirmInstall
+POST
+/I360/ConfirmInstall/refloor_auth=token/id
+✅ Working
+4
+ConfirmArrival
+POST
+/I360/ConfirmArrival/refloor_auth=token/id
+✅ Working
+5
+PhotoUpload (Before)
+POST
+/I360/PhotoUpload/refloor_auth=token/id/before
+✅ Working
+Multipart form data
+6
+PhotoUpload (After)
+POST
+/I360/PhotoUpload/refloor_auth=token/id/after
+✅ Working
+Multipart form data
+7
+CreateInstallSummary
+POST
+/I360/CreateInstallSummary/refloor_auth=token/id
+✅ Working
+Called after both photo uploads
+8
+GetArrivalCompletionChecklist
+GET
+/I360/GetArrivalCompletionChecklist/refloor_auth=token/id/arrival
+⚠️ Partial
+HTTP 200 but null body — no sandbox test data
+9
+GetInvoiceDetails
+GET
+/I360/GetInvoiceDetails/refloor_auth=token/projectId
+✅ Working
+Returns laborBillAmount
+10
+UploadInstallerInvoice
+POST
+/I360/UploadInstallerInvoice/refloor_auth=token/projectId/amount
+✅ Working
+Amount passed as path segment
+11
+SubmitPayApproval
+POST
+/I360/SubmitPayApproval/refloor_auth=token
+✅ Working
+12
+CreateReceiptAdjustment
+POST
+/I360/CreateReceiptAdjustment/x
+❌ Not Working
+Returns 404 — not deployed on sandbox
+13
+ReturningMaterial
+POST
+/I360/ReturningMaterial/refloor_auth=token
+✅ Integrated
+14
+JobCompletionCertificate
+POST
+/LighticoAPI/JobCompletionCertificate
+✅ Working
+Sends certificate to customer
+15
+LighticoWorkflow
+POST
+/LighticoAPI/LighticoWorkflow
+✅ Working
+4. API Request Parameters
+4.1  SubmitPayApproval
+POST /I360/SubmitPayApproval/refloor_auth=<token>
+Query: instance=sandbox
+ 
+Body:
+{
+  "projectID":    "<appointmentData.projectId>",
+  "pay_approved": "Approved"  or  "Not Approved"
+}
+4.2  CreateReceiptAdjustment  (All Payment Types)
+POST /I360/CreateReceiptAdjustment/x
+Query: instance=sandbox,refloor_auth=cmVmbG9vcmxsYy1XSDhaQjcuNjRXS09EOjE2MDczZmQ1LTE4M2QtNDQzNS04MTZjLWFhMGVmODNlY2ZkYw==
+ 
+Body:
+{
+  "Id":                "",
+  "SaleId":            "<appointmentData.saleId>",
+  "Amount":            <double — from GetInvoiceDetails.laborBillAmount>,
+  "AuthorizationCode": "<pending confirmation from backend>",
+  "TypeDetail":        "Credit Card" / "Debit Card" / "Check" / "E-Check",
+  "Type":              "Deposit",
+  "Received":          "YYYY-MM-DD",
+  "SalesAppProcessor": true,
+  "Status":            "Pending - GM"
+}
+4.3  ReturningMaterial
+POST /I360/ReturningMaterial/refloor_auth=<token>
+Query: instance=sandbox
+ 
+Body:
+{
+  "projectID":        "<appointmentData.projectId>",
+  "returnedMaterial": "<text entered by installer>"
+}
+4.4  PhotoUpload
+POST /I360/PhotoUpload/refloor_auth=<token>/<appointmentId>/before  or  after
+Query: instance=sandbox
+ 
+FormData:
+  files[]:  <image files>   (field key = "")
+  type:     "before"  or  "after"
+5. Screen-by-Screen Status
+5.1  Login Screen
+Status: Complete
+Email and password submitted to AuthenticateStaff. On success user is navigated to the Dashboard.
+5.2  Dashboard Screen (3 Tabs)
+Tab
+Status
+Notes
+Installation
+✅ Complete
+Shows appointments, Confirm and Open Project actions
+Services
+✅ Complete
+Same flow as Installation tab
+Payment Eligibility
+⚠️ Partial
+SubmitPayApproval works. pay_approved not returned by GetAppointments — status resets on refresh
+Temporary Workaround: Approval status is stored in a local in-memory cache during the session. Cleared when app is restarted.
+5.3  Installer Details Screen
+#
+Button
+Status
+Notes
+1
+Confirm Your Arrival
+✅ Complete
+Calls ConfirmArrival API
+2
+Arrival Checklist
+⚠️ Partial
+API returns 200 but no data — sandbox test data required
+3
+Complete Checklist
+⚠️ Partial
+Same issue as Arrival Checklist
+4
+Upload Arrival Photos
+✅ Complete
+PhotoUpload/before then CreateInstallSummary
+5
+Labor Bill / Invoice
+✅ Complete
+GetInvoiceDetails then UploadInstallerInvoice
+6
+Complete Installation
+✅ Complete
+Navigates to Complete Installation screen
+5.4  Complete Installation Screen
+Status: Complete
+1.  Installer selects photos from camera or gallery (max 50 photos).
+2.  Taps Upload — photos sent via PhotoUpload/after, then CreateInstallSummary is called.
+3.  Popup appears: "Do you have any materials to return?"
+     •  No  — success message appears, Send Completion Certificate button becomes visible.
+     •  Yes — text input appears, installer describes materials, ReturningMaterial API is called, then success message and button appear.
+4.  Installer taps Send Completion Certificate — navigates to Project Completion screen.
+5.5  Project Completion Screen
+Status: Complete
+Calls JobCompletionCertificate to send the completion certificate to the customer.
+5.6  Collect Payment Screen
+Status: UI Complete — API Blocked
+• UI implemented for all five payment methods: Credit Card, Debit Card, Check, E-Check, Cash.
+• All methods call CreateReceiptAdjustment on submission.
+• Amount sourced from GetInvoiceDetails.laborBillAmount — error shown to installer if null or zero.
+• CreateReceiptAdjustment returns 404 on sandbox — endpoint not yet deployed.
+• AuthorizationCode field pending confirmation from backend team.
+6. Pending Items — Required from Backend (Kavya / Jaffer)
+#
+Required Item
+Reason
+1
+Deploy CreateReceiptAdjustment on sandbox
+Payment collection fully blocked — all payment methods return 404
+2
+Add pay_approved to GetAppointments response
+Payment Eligibility status resets on every app refresh
+3
+Add balanceAmount to GetAppointments response
+Balance amount always null on Payment Eligibility screen
+4
+Add checklist test data in sandbox
+Arrival & Completion checklists return HTTP 200 but empty body
+5
+Confirm AuthorizationCode value for CreateReceiptAdjustment
+No payment processor integrated — unknown what value i360 expects
+6
+Provide Odoo Authentication request and response format
+Feature not started — no specification received
+7. Pending Items — Required from Design (Kay)
+#
+Required Item
+1
+Payment Collection button — add icon on the right side
+8. Data Model Reference — AppointmentData Key Fields
+Field
+Type
+Source
+Purpose
+id
+String
+GetAppointments
+Photo upload, checklist, arrival confirmation
+projectId
+String
+GetAppointments
+Invoice, pay approval, returning material
+saleId
+String
+GetAppointments
+Sent in CreateReceiptAdjustment body
+laborBillAmount
+dynamic
+GetInvoiceDetails
+Payment amount for all payment methods
+payApproved
+String
+Local cache only
+Displays approval status on Payment Eligibility screen
+activityType
+String
+GetAppointments
+Determines label: "Service" or "Installation"
+projectCoordinator
+String
+GetAppointments
+Displayed in Installer Details — hidden when null
+installationManager
+String
+GetAppointments
+Displayed in Installer Details — hidden when null
+installCoordinatorManager
+String
+GetAppointments
+Displayed in Installer Details — hidden when null
+saleSummaryReportURL
+String
+GetAppointments
+PDF button — hidden when null or empty
+laborBillReportURL
+String
+GetAppointments
+PDF button — hidden when null or empty
+picklistReportURL
+String
+GetAppointments
+PDF button — hidden when null or empty
+isArrivalConfirmed
+bool
+GetAppointments
+Controls arrival confirmation button state
+isInstallConfirmed
+bool
+GetAppointments
+Controls install confirmation button state
+— End of Document —

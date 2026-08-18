@@ -42,6 +42,7 @@ class ProjectCompletionState extends State<ProjectCompletionPage> {
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: RefloreColors.toolbarColor,
+        iconTheme: const IconThemeData(color: Colors.white),
         title: ItemLabelText(
             text:'Complete ${bloc!.appointmentData!.activityType=="Service"?"Service":'Installation'}',
             fontSize: 18.0,

@@ -1,11 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <base-config>
+    <!-- Default configuration for release builds -->
+    <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+
+    <!-- Allow cleartext HTTP for specific development, staging, and production domains -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">dev.myx.ac</domain>
-        <!-- Add other domains as needed -->
+        <domain includeSubdomains="true">myx.ac</domain>
+        <domain includeSubdomains="true">odoostage.myx.ac</domain>
+        <domain includeSubdomains="true">odoo.myx.ac</domain>
     </domain-config>
+
+    <!-- Allow debug/proxy tools to inspect HTTPS traffic in debug mode -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
 </network-security-config>
